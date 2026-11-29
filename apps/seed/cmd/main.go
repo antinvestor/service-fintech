@@ -70,7 +70,6 @@ import (
 	seedv1 "github.com/antinvestor/service-fintech/gen/go/seed/protocolbuffers/go/seed/v1"
 	"github.com/antinvestor/service-fintech/pkg/bootcheck"
 	"github.com/antinvestor/service-fintech/pkg/clients"
-	"github.com/antinvestor/service-fintech/pkg/dbmigrate"
 	"github.com/antinvestor/service-fintech/pkg/dbrole"
 	"github.com/antinvestor/service-fintech/pkg/tenantassert"
 
@@ -251,11 +250,9 @@ func buildPeers(
 // unprovisioned database.
 func runSetup(ctx context.Context, svc *frame.Service, cfg *aconfig.SeedConfig) error {
 	dbManager := svc.DatastoreManager()
-	// The advisory lock serialises overlapping migrate Jobs on the same
-	// database so concurrent DDL cannot race.
-	err := dbmigrate.Locked(ctx, dbManager, cfg.Name(), func(ctx context.Context) error {
-		return repository.Migrate(ctx, dbManager, cfg.GetDatabaseMigrationPath())
-	})
+	// Frame's migrate holds its own transaction-scoped advisory lock, which
+	// serialises overlapping migrate Jobs, also behind PgBouncer.
+	err := repository.Migrate(ctx, dbManager, cfg.GetDatabaseMigrationPath())
 	if err != nil {
 		return err
 	}

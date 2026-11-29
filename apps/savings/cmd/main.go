@@ -47,7 +47,6 @@ import (
 	"github.com/antinvestor/service-fintech/apps/savings/service/repository"
 	"github.com/antinvestor/service-fintech/pkg/bootcheck"
 	"github.com/antinvestor/service-fintech/pkg/clients"
-	"github.com/antinvestor/service-fintech/pkg/dbmigrate"
 	"github.com/antinvestor/service-fintech/pkg/dbrole"
 	"github.com/antinvestor/service-fintech/pkg/tenantassert"
 	"github.com/antinvestor/service-fintech/pkg/trustage"
@@ -82,12 +81,10 @@ func main() {
 		frame.WithDatastore(),
 	)
 
-	// The advisory lock serialises overlapping migrate Jobs on the same
-	// database so concurrent DDL cannot race.
+	// Frame's migrate holds its own transaction-scoped advisory lock, which
+	// serialises overlapping migrate Jobs, also behind PgBouncer.
 	svc.Setup().RegisterFunc(setup.NameMigrate, func(ctx context.Context) error {
-		return dbmigrate.Locked(ctx, svc.DatastoreManager(), cfg.Name(), func(ctx context.Context) error {
-			return repository.Migrate(ctx, svc.DatastoreManager(), cfg.GetDatabaseMigrationPath())
-		})
+		return repository.Migrate(ctx, svc.DatastoreManager(), cfg.GetDatabaseMigrationPath())
 	})
 	svc.Setup().RegisterFunc(dbrole.StepName, dbrole.Step(svc.DatastoreManager()))
 	// Interest accrual runs only when trustage fires its schedule, so a
