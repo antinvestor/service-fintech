@@ -45,7 +45,6 @@ import (
 	"github.com/antinvestor/service-fintech/gen/go/stawi/connectrpc/go/stawi/v1/stawiv1connect"
 	stawiv1 "github.com/antinvestor/service-fintech/gen/go/stawi/protocolbuffers/go/stawi/v1"
 	"github.com/antinvestor/service-fintech/pkg/bootcheck"
-	"github.com/antinvestor/service-fintech/pkg/dbmigrate"
 	"github.com/antinvestor/service-fintech/pkg/dbrole"
 	"github.com/antinvestor/service-fintech/pkg/tenantassert"
 
@@ -398,12 +397,10 @@ func setupOperationsClient(
 // registerSetupSteps adds the setup-job steps: schema migration, then the
 // scheduled workflows that run stawi's jobs.
 func registerSetupSteps(svc *frame.Service, cfg *aconfig.StawiConfig) {
-	// The advisory lock serialises overlapping migrate Jobs on the same
-	// database so concurrent DDL cannot race.
+	// Frame's migrate holds its own transaction-scoped advisory lock, which
+	// serialises overlapping migrate Jobs, also behind PgBouncer.
 	svc.Setup().RegisterFunc(setup.NameMigrate, func(ctx context.Context) error {
-		return dbmigrate.Locked(ctx, svc.DatastoreManager(), cfg.Name(), func(ctx context.Context) error {
-			return stawirepo.Migrate(ctx, svc.DatastoreManager(), cfg.GetDatabaseMigrationPath())
-		})
+		return stawirepo.Migrate(ctx, svc.DatastoreManager(), cfg.GetDatabaseMigrationPath())
 	})
 	svc.Setup().RegisterFunc(dbrole.StepName, dbrole.Step(svc.DatastoreManager()))
 	// Groups are set up, periods closed and members reminded only when

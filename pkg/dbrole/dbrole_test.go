@@ -25,9 +25,9 @@ import (
 	"github.com/pitabwire/frame/v3/frametests"
 	"github.com/pitabwire/frame/v3/frametests/definition"
 	"github.com/pitabwire/frame/v3/frametests/deps/testpostgres"
+	"github.com/pitabwire/frame/v3/tenancy"
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/suite"
-	"gorm.io/gorm"
 )
 
 type roleSuite struct {
@@ -101,13 +101,11 @@ func (s *roleSuite) TestRuntimeRoleIsBoundByRowLevelSecurity() {
 	s.Require().NoError(verify(ctx, runtime), "the runtime role cannot bypass row-level security")
 
 	rdb := runtime.DB(ctx, false)
+	// Frame binds the caller's tenancy on every statement, so the tenant is
+	// named through the context, never with a manual set_config.
+	tenantCtx := tenancy.WithClaims(ctx, &tenancy.Claims{TenantID: "t1"})
 	var seen []string
-	s.Require().NoError(rdb.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Exec(`SELECT set_config('app.tenant_id', 't1', true)`).Error; err != nil {
-			return err
-		}
-		return tx.Raw(`SELECT id FROM things ORDER BY id`).Scan(&seen).Error
-	}))
+	s.Require().NoError(runtime.DB(tenantCtx, false).Raw(`SELECT id FROM things ORDER BY id`).Scan(&seen).Error)
 	s.Equal([]string{"a"}, seen, "only the tenant's own rows")
 
 	// Tables later migrations create are granted too.

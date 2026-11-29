@@ -26,6 +26,7 @@ import (
 	"github.com/pitabwire/frame/v3/data"
 	fevents "github.com/pitabwire/frame/v3/events"
 	"github.com/pitabwire/util"
+	"gorm.io/gorm"
 
 	"github.com/antinvestor/service-fintech/apps/identity/service/events"
 	"github.com/antinvestor/service-fintech/apps/identity/service/models"
@@ -445,7 +446,9 @@ func (b *orgUnitBusiness) Search(
 		andQueryVal["parent_id = ?"] = req.GetParentId()
 	}
 	if req.GetRootOnly() {
-		andQueryVal["parent_id IS NULL OR parent_id = ''"] = ""
+		// Compound predicate: frame's filter-key grammar accepts a single
+		// predicate per key, so root-only is a code-built clause.
+		searchOpts = append(searchOpts, data.WithSearchClauses(gorm.Expr("(parent_id IS NULL OR parent_id = '')")))
 	}
 	if req.GetType() != identityv1.OrgUnitType_ORG_UNIT_TYPE_UNSPECIFIED {
 		andQueryVal["unit_type = ?"] = int32(req.GetType())
