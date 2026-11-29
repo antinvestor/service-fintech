@@ -70,7 +70,10 @@ func MoneyToMinorUnits(m *commonv1.Money) (int64, string) {
 // Organization represents a top-level lending institution mapped to a partition.
 type Organization struct {
 	data.BaseModel
-	Name string `gorm:"type:varchar(255)"`
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(code, '')), 'A') || setweight(to_tsvector('english', coalesce(profile_id, '')), 'B') || setweight(to_tsvector('english', coalesce(client_id, '')), 'B') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_organizations_searchable,type:gin"`
+	Name       string `gorm:"type:varchar(255)"`
 	// Code uniqueness is scoped to the partition by the 002 SQL migration;
 	// a model level unique index here would be global across tenants.
 	Code             string `gorm:"type:varchar(50)"`
@@ -138,6 +141,9 @@ func OrganizationFromAPI(ctx context.Context, obj *identityv1.OrganizationObject
 // Canonical hierarchy management should use OrgUnitObject with UnitType set explicitly.
 type Branch struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable     string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(code, '')), 'A') || setweight(to_tsvector('english', coalesce(geo_id, '')), 'B') || setweight(to_tsvector('english', coalesce(client_id, '')), 'B') || setweight(to_tsvector('english', coalesce(parent_id, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_org_units_searchable,type:gin"`
 	OrganizationID string `gorm:"type:varchar(50);index:idx_branch_organization"`
 	ParentID       string `gorm:"type:varchar(50);index:idx_org_unit_parent"`
 	Name           string `gorm:"type:varchar(255)"`
@@ -204,6 +210,9 @@ func OrgUnitFromAPI(ctx context.Context, obj *identityv1.OrgUnitObject) *Branch 
 // Agents belong to an organization and can be assigned to multiple branches via AgentBranch.
 type Agent struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable     string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(profile_id, '')), 'A') || setweight(to_tsvector('english', coalesce(geo_id, '')), 'B') || setweight(to_tsvector('english', coalesce(parent_agent_id, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_agents_searchable,type:gin"`
 	OrganizationID string `gorm:"type:varchar(50);index:idx_agent_organization;not null"`
 	ParentAgentID  string `gorm:"type:varchar(50);index:idx_agent_parent"`
 	ProfileID      string `gorm:"type:varchar(50)"`
@@ -317,6 +326,9 @@ func AgentBranchFromAPI(ctx context.Context, obj *fieldv1.AgentBranchObject) *Ag
 //   - Effective limit = min(SystemCreditLimit, AgentCreditLimit).
 type Client struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable        string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(profile_id, '')), 'B') || setweight(to_tsvector('english', coalesce(owning_team_id, '')), 'B') || setweight(to_tsvector('english', coalesce(currency_code, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_clients_searchable,type:gin"`
 	AgentID           string `gorm:"column:agent_id;type:varchar(50);index:idx_client_agent"`
 	OwningTeamID      string `gorm:"type:varchar(50);index:idx_client_owning_team;not null;default:''"`
 	ProfileID         string `gorm:"type:varchar(50);index:idx_client_profile"`
@@ -494,6 +506,9 @@ const (
 // ClientGroup represents a collective entity (e.g. SACCO group) in the lending hierarchy.
 type ClientGroup struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable    string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(profile_id, '')), 'B') || setweight(to_tsvector('english', coalesce(currency_code, '')), 'C') || setweight(to_tsvector('english', coalesce(time_zone, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_client_groups_searchable,type:gin"`
 	ProductID     string `gorm:"type:varchar(50);index:idx_group_product"`
 	ParentID      string `gorm:"type:varchar(50);index:idx_group_parent"`
 	AgentID       string `gorm:"type:varchar(50);index:idx_group_agent"`
@@ -574,6 +589,9 @@ func ClientGroupFromAPI(ctx context.Context, obj *identityv1.ClientGroupObject) 
 // Membership tracks a profile's affiliation with a group.
 type Membership struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable      string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(profile_id, '')), 'B') || setweight(to_tsvector('english', coalesce(contact_id, '')), 'B') || setweight(to_tsvector('english', coalesce(time_zone, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_memberships_searchable,type:gin"`
 	GroupID         string `gorm:"type:varchar(50);index:idx_membership_group"`
 	ProfileID       string `gorm:"type:varchar(50);index:idx_membership_profile"`
 	Name            string `gorm:"type:varchar(255)"`
@@ -664,6 +682,9 @@ func (m *ClientResponsibilityHistory) TableName() string { return "client_respon
 // Investor represents an independent investor linked to a profile.
 type Investor struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(profile_id, '')), 'B') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_investors_searchable,type:gin"`
 	ProfileID  string `gorm:"type:varchar(50);uniqueIndex:uq_investor_profile"`
 	Name       string `gorm:"type:varchar(255)"`
 	State      int32
@@ -708,6 +729,9 @@ func InvestorFromAPI(ctx context.Context, obj *identityv1.InvestorObject) *Inves
 // WorkforceMember represents a worker in the organization.
 type WorkforceMember struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable     string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(profile_id, '')), 'A') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(home_org_unit_id, '')), 'B') || setweight(to_tsvector('english', coalesce(geo_id, '')), 'B') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_workforce_members_searchable,type:gin"`
 	OrganizationID string `gorm:"type:varchar(50);index:idx_workforce_member_organization;not null"`
 	ProfileID      string `gorm:"type:varchar(50);index:idx_workforce_member_profile"`
 	EngagementType string `gorm:"type:varchar(50)"` // organization-defined (e.g. "employee", "agent", "contractor")
@@ -761,6 +785,9 @@ func WorkforceMemberFromAPI(ctx context.Context, obj *identityv1.WorkforceMember
 // Department represents a functional grouping node.
 type Department struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable     string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(code, '')), 'A') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(parent_id, '')), 'B') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_departments_searchable,type:gin"`
 	OrganizationID string `gorm:"type:varchar(50);index:idx_department_organization;uniqueIndex:uq_department_org_code,priority:1;uniqueIndex:uq_department_org_name,priority:1;not null"`
 	ParentID       string `gorm:"type:varchar(50);index:idx_department_parent"`
 	Kind           int32
@@ -814,6 +841,9 @@ func DepartmentFromAPI(ctx context.Context, obj *identityv1.DepartmentObject) *D
 // Position represents a reporting seat in the organization.
 type Position struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable          string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(code, '')), 'A') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(org_unit_id, '')), 'B') || setweight(to_tsvector('english', coalesce(department_id, '')), 'B') || setweight(to_tsvector('english', coalesce(reports_to_position_id, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_positions_searchable,type:gin"`
 	OrganizationID      string `gorm:"type:varchar(50);index:idx_position_organization;uniqueIndex:uq_position_org_code;not null"`
 	OrgUnitID           string `gorm:"type:varchar(50);index:idx_position_org_unit"`
 	DepartmentID        string `gorm:"type:varchar(50);index:idx_position_department"`
@@ -870,6 +900,9 @@ func PositionFromAPI(ctx context.Context, obj *identityv1.PositionObject) *Posit
 // PositionAssignment assigns a workforce member to a position.
 type PositionAssignment struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(member_id, '')), 'A') || setweight(to_tsvector('english', coalesce(position_id, '')), 'A') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_position_assignments_searchable,type:gin"`
 	MemberID   string `gorm:"type:varchar(50);index:idx_position_assignment_member;not null"`
 	PositionID string `gorm:"type:varchar(50);index:idx_position_assignment_position;not null"`
 	IsPrimary  bool   `gorm:"index:idx_position_assignment_primary"`
@@ -917,6 +950,9 @@ func PositionAssignmentFromAPI(ctx context.Context, obj *identityv1.PositionAssi
 // InternalTeam represents an execution team with a business objective.
 type InternalTeam struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable     string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(code, '')), 'A') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(home_org_unit_id, '')), 'B') || setweight(to_tsvector('english', coalesce(objective, '')), 'B') || setweight(to_tsvector('english', coalesce(geo_id, '')), 'B') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_internal_teams_searchable,type:gin"`
 	OrganizationID string `gorm:"type:varchar(50);index:idx_internal_team_organization;uniqueIndex:uq_internal_team_org_code,priority:1;uniqueIndex:uq_internal_team_org_name,priority:1;not null"`
 	ParentTeamID   string `gorm:"type:varchar(50);index:idx_internal_team_parent"`
 	HomeOrgUnitID  string `gorm:"type:varchar(50);index:idx_internal_team_org_unit"`
@@ -979,6 +1015,9 @@ func InternalTeamFromAPI(ctx context.Context, obj *identityv1.InternalTeamObject
 // TeamMembership assigns a workforce member to an internal team.
 type TeamMembership struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable     string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(team_id, '')), 'A') || setweight(to_tsvector('english', coalesce(member_id, '')), 'A') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_team_memberships_searchable,type:gin"`
 	TeamID         string `gorm:"type:varchar(50);index:idx_team_membership_team;not null"`
 	MemberID       string `gorm:"type:varchar(50);index:idx_team_membership_member;not null"`
 	MembershipRole string `gorm:"type:varchar(50)"` // organization-defined (e.g. "lead", "member", "supervisor")
@@ -1029,6 +1068,9 @@ func TeamMembershipFromAPI(ctx context.Context, obj *identityv1.TeamMembershipOb
 // AccessRoleAssignment grants explicit authorization at a given scope.
 type AccessRoleAssignment struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(role_key, '')), 'A') || setweight(to_tsvector('english', coalesce(member_id, '')), 'A') || setweight(to_tsvector('english', coalesce(scope_id, '')), 'B') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_access_role_assignments_searchable,type:gin"`
 	MemberID   string `gorm:"type:varchar(50);index:idx_access_role_assignment_member;not null"`
 	RoleKey    string `gorm:"type:varchar(100);index:idx_access_role_assignment_role;not null"`
 	ScopeType  int32  `gorm:"index:idx_access_role_assignment_scope"`

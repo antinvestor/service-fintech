@@ -34,7 +34,12 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 	if err != nil {
 		return err
 	}
-	return dbManager.Migrate(ctx, dbPool, migrationPath,
+	return dbManager.Migrate(ctx, dbPool, migrationPath, Models()...)
+}
+
+// Models are the models the service's schema is built from.
+func Models() []any {
+	return []any{
 		&models.Policy{},
 		&models.PolicyVersion{},
 		&models.Reservation{},
@@ -43,5 +48,5 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 		&models.ApprovalDecision{},
 		&models.SubjectAttributeSnapshot{},
 		&audit.Event{},
-	)
+	}
 }

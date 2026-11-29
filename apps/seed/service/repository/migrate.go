@@ -19,78 +19,35 @@ import (
 
 	"github.com/pitabwire/frame/v3/datastore"
 	"github.com/pitabwire/frame/v3/datastore/pool"
-	"github.com/pitabwire/util"
 
 	"github.com/antinvestor/service-fintech/apps/seed/service/models"
 	"github.com/antinvestor/service-fintech/pkg/audit"
 	"github.com/antinvestor/service-fintech/pkg/dbmigrate"
 )
 
-// Migrate runs GORM auto-migration for every seed model plus the shared
-// audit_events table. Seed shares the platform postgres instance with
-// the other fintech services, so the migration is additive and cannot
-// conflict with existing tables.
-func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath string) error {
+// Models are the models the service's schema is built from. Every
+// column and index, including the partial unique indexes and the generated
+// searchable columns, is declared on the model and applied by AutoMigrate.
+func Models() []any {
+	return []any{
+		&models.CreditProfile{},
+		&models.CreditTierConfig{},
+		&models.LoanRequest{},
+		&models.UssdPin{},
+		&audit.Event{},
+	}
+}
+
+// Migrate runs database migrations for all seed models.
+func Migrate(ctx context.Context, dbManager datastore.Manager, migrationsDirPath string) error {
 	dbPool, err := dbmigrate.Pool(ctx, dbManager)
 	if err != nil {
 		return err
 	}
-
-	if migrateErr := dbManager.Migrate(ctx, dbPool, migrationPath,
-		&models.CreditProfile{},
-		&models.CreditTierConfig{},
-		&models.LoanRequest{},
-		&models.UssdPin{},
-		&audit.Event{},
-	); migrateErr != nil {
-		return migrateErr
-	}
-
-	return postMigrate(ctx, dbPool)
+	return dbManager.Migrate(ctx, dbPool, migrationsDirPath, Models()...)
 }
 
-// MigrateForTest applies the schema plus postMigrate against an already-open
-// pool, so tests exercise the partial indexes the production path relies on.
+// MigrateForTest applies the schema to an already-open pool.
 func MigrateForTest(ctx context.Context, dbPool pool.Pool) error {
-	if err := dbPool.DB(ctx, false).AutoMigrate(
-		&models.CreditProfile{},
-		&models.CreditTierConfig{},
-		&models.LoanRequest{},
-		&models.UssdPin{},
-		&audit.Event{},
-	); err != nil {
-		return err
-	}
-	return postMigrate(ctx, dbPool)
-}
-
-// postMigrate replaces the plain unique index AutoMigrate builds for
-// idempotency_key with a partial one. Every loan request that never carried a
-// key stores an empty string, and a plain unique index would let only one such
-// row exist in the whole table.
-func postMigrate(ctx context.Context, dbPool pool.Pool) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
-
-	if err := db.Exec("DROP INDEX IF EXISTS uq_lr_idempotency").Error; err != nil {
-		return err
-	}
-
-	stmt := "CREATE UNIQUE INDEX IF NOT EXISTS uq_seed_loan_requests_idempotency_key " +
-		"ON seed_loan_requests (idempotency_key) WHERE idempotency_key <> ''"
-	if err := db.Exec(stmt).Error; err != nil {
-		util.Log(ctx).WithError(err).Error("postMigrate -- could not create idempotency key index")
-		return err
-	}
-
-	// One USSD PIN per borrower profile in a partition.
-	stmt = "CREATE UNIQUE INDEX IF NOT EXISTS uq_seed_ussd_pins_profile " +
-		"ON seed_ussd_pins (partition_id, profile_id) WHERE deleted_at IS NULL"
-	if err := db.Exec(stmt).Error; err != nil {
-		util.Log(ctx).WithError(err).Error("postMigrate -- could not create ussd pin index")
-		return err
-	}
-	return nil
+	return dbPool.DB(ctx, false).AutoMigrate(Models()...)
 }

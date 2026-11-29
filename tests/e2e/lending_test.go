@@ -317,8 +317,8 @@ func (s *lendingSuite) startOperations() {
 	)
 	s.stops = append(s.stops, func() { svc.Stop(ctx) })
 
-	// Operations ships no SQL migrations; its schema is the models plus
-	// postMigrate's partial unique indexes.
+	// The test needs only the models' schema, partial unique indexes
+	// included, so it passes no SQL migration directory.
 	s.Require().NoError(opsrepo.Migrate(ctx, svc.DatastoreManager(), s.T().TempDir()))
 	s.enforceRLS(dsn, rls)
 	dbPool := svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName)

@@ -14,17 +14,9 @@
 
 package repository
 
-// Shared string constants for repeated metadata keys, SQL fragments, and
-// label values used across this package (extracted to satisfy goconst).
+// Shared string constants for repeated column names and label values used
+// across this package (extracted to satisfy goconst).
 const (
-	exprCoalesceCode           = "coalesce(%scode, '')"
-	exprCoalesceGeoID          = "coalesce(%sgeo_id, '')"
-	exprCoalesceMemberID       = "coalesce(%smember_id, '')"
-	exprCoalesceName           = "coalesce(%sname, '')"
-	exprCoalesceOrganizationID = "coalesce(%sorganization_id, '')"
-	exprCoalesceProfileID      = "coalesce(%sprofile_id, '')"
-	exprCoalesceProperties     = "coalesce(%sproperties::text, '')"
-
 	// Columns every conditional update touches alongside its own fields.
 	colModifiedAt = "modified_at"
 	colModifiedBy = "modified_by"

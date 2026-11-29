@@ -65,8 +65,10 @@ func (m *LoanWindow) TableName() string { return "loan_windows" }
 // LoanOffer represents a loan offer to a member (maps from Java LoanRequest).
 type LoanOffer struct {
 	data.BaseModel
-	MembershipID   string `gorm:"type:varchar(50);index:idx_lo_member;not null"`
-	LoanWindowID   string `gorm:"type:varchar(50);index:idx_lo_window;not null"`
+	// One offer per member per loan window: generating a window's offers
+	// again (a retried window open) must not offer anyone a second loan.
+	MembershipID   string `gorm:"type:varchar(50);index:idx_lo_member;not null;uniqueIndex:uq_loan_offers_window_member,priority:2"`
+	LoanWindowID   string `gorm:"type:varchar(50);index:idx_lo_window;not null;uniqueIndex:uq_loan_offers_window_member,priority:1,where:loan_window_id <> ''"`
 	PeriodID       string `gorm:"type:varchar(50);index:idx_lo_period;not null"`
 	Amount         int64  // minor units - offered amount
 	Currency       string `gorm:"type:varchar(3)"`
@@ -126,7 +128,9 @@ const (
 // Tenure represents a group's lifecycle period (e.g. 52 weeks).
 type Tenure struct {
 	data.BaseModel
-	GroupID   string `gorm:"type:varchar(50);index:idx_ten_group;not null"`
+	// One active tenure per group (state 3 is active): "open a tenure" claims
+	// it, and only the database can enforce it under concurrency.
+	GroupID   string `gorm:"type:varchar(50);index:idx_ten_group;not null;uniqueIndex:uq_tenures_active_group,where:state = 3"`
 	StartDate *time.Time
 	EndDate   *time.Time
 	Duration  int32 // number of periods
@@ -149,16 +153,18 @@ func (m *Tenure) SetVersion(v uint) { m.Version = v }
 // Period represents a single time period within a tenure (e.g. 1 week).
 type Period struct {
 	data.BaseModel
-	GroupID    string `gorm:"type:varchar(50);index:idx_per_group;not null"`
-	TenureID   string `gorm:"type:varchar(50);index:idx_per_tenure;not null"`
+	GroupID string `gorm:"type:varchar(50);index:idx_per_group;not null"`
+	// One period per position within a tenure: "open the next period" claims
+	// it, and only the database can enforce it under concurrency.
+	TenureID   string `gorm:"type:varchar(50);index:idx_per_tenure;not null;uniqueIndex:uq_periods_tenure_position,priority:1,where:tenure_id <> ''"`
 	StartDate  *time.Time
 	EndDate    *time.Time
 	PeriodType int32 `gorm:"column:period_type"`
-	Position   int32
-	// ParentPeriodID is empty for the first period of a tenure. Uniqueness is
-	// enforced by a partial index created in postMigrate (parent_period_id <> '')
-	// so every tenure can have exactly one first period.
-	ParentPeriodID string `gorm:"type:varchar(50);index:idx_per_parent"`
+	Position   int32 `gorm:"uniqueIndex:uq_periods_tenure_position,priority:2"`
+	// ParentPeriodID is empty for the first period of a tenure, so the unique
+	// index covers only periods that name a parent: every tenure can have
+	// exactly one first period.
+	ParentPeriodID string `gorm:"type:varchar(50);index:idx_per_parent;uniqueIndex:uq_periods_parent_period_id,where:parent_period_id <> ''"`
 	// CloseRetryAt holds closing off a due period whose last attempt failed.
 	CloseRetryAt *time.Time
 	// NextReminderAt is when members still owing are next reminded; empty
