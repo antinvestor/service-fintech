@@ -2,7 +2,7 @@ module github.com/antinvestor/service-fintech
 
 go 1.26.0
 
-toolchain go1.26.1
+toolchain go1.26.11
 
 require (
 	buf.build/gen/go/antinvestor/audit/connectrpc/go/v2 v2.0.2-20260929093104-d5d34f953660.1
