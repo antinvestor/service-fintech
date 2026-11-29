@@ -20,6 +20,7 @@ import (
 	"github.com/pitabwire/frame/v3/datastore"
 	"github.com/pitabwire/frame/v3/datastore/pool"
 	"github.com/pitabwire/util"
+	"gorm.io/gorm"
 
 	"github.com/antinvestor/service-fintech/apps/seed/service/models"
 	"github.com/antinvestor/service-fintech/pkg/audit"
@@ -46,7 +47,7 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 		return migrateErr
 	}
 
-	return postMigrate(ctx, dbPool)
+	return runPostMigrate(ctx, dbPool)
 }
 
 // MigrateForTest applies the schema plus postMigrate against an already-open
@@ -61,19 +62,25 @@ func MigrateForTest(ctx context.Context, dbPool pool.Pool) error {
 	); err != nil {
 		return err
 	}
-	return postMigrate(ctx, dbPool)
+	return runPostMigrate(ctx, dbPool)
 }
 
 // postMigrate replaces the plain unique index AutoMigrate builds for
 // idempotency_key with a partial one. Every loan request that never carried a
 // key stores an empty string, and a plain unique index would let only one such
 // row exist in the whole table.
-func postMigrate(ctx context.Context, dbPool pool.Pool) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
+// serviceName keys the lock that serialises this service's schema steps.
+const serviceName = "seed"
 
+// runPostMigrate runs postMigrate in one transaction behind the service's
+// schema-steps lock, so overlapping setup Jobs run it one at a time.
+func runPostMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return postMigrate(ctx, tx)
+	})
+}
+
+func postMigrate(ctx context.Context, db *gorm.DB) error {
 	if err := db.Exec("DROP INDEX IF EXISTS uq_lr_idempotency").Error; err != nil {
 		return err
 	}

@@ -56,7 +56,7 @@ func migratePool(ctx context.Context, dbPool pool.Pool, migrationsDirPath string
 		return err
 	}
 
-	return postMigrate(ctx, dbPool)
+	return runPostMigrate(ctx, dbPool)
 }
 
 // MigrateForTest applies the schema plus postMigrate against an already-open
@@ -68,12 +68,18 @@ func MigrateForTest(ctx context.Context, dbPool pool.Pool) error {
 // postMigrate applies schema constraints AutoMigrate cannot express: the
 // partial unique indexes that back the idempotency and single-writer
 // guarantees in the stawi tables.
-func postMigrate(ctx context.Context, dbPool pool.Pool) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
+// serviceName keys the lock that serialises this service's schema steps.
+const serviceName = "stawi"
 
+// runPostMigrate runs postMigrate in one transaction behind the service's
+// schema-steps lock, so overlapping setup Jobs run it one at a time.
+func runPostMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return postMigrate(ctx, tx)
+	})
+}
+
+func postMigrate(_ context.Context, db *gorm.DB) error {
 	// The first period of every tenure has an empty parent_period_id, so a
 	// plain unique index would let only one group in the whole deployment open
 	// its first period. Drop the legacy index and scope uniqueness to periods

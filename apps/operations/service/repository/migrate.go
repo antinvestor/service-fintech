@@ -36,10 +36,6 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationsDirPath
 		return err
 	}
 
-	if preErr := preMigrate(ctx, dbPool); preErr != nil {
-		util.Log(ctx).WithError(preErr).Warn("preMigrate -- non-fatal pre-migration issue")
-	}
-
 	if migrateErr := dbManager.Migrate(ctx, dbPool, migrationsDirPath,
 		&models.TransferOrder{},
 		&models.Obligation{},
@@ -55,15 +51,11 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationsDirPath
 		return migrateErr
 	}
 
-	if postErr := postMigrate(ctx, dbPool); postErr != nil {
+	if postErr := runPostMigrate(ctx, dbPool); postErr != nil {
 		util.Log(ctx).WithError(postErr).Error("postMigrate -- failed")
 		return postErr
 	}
 
-	return nil
-}
-
-func preMigrate(_ context.Context, _ pool.Pool) error {
 	return nil
 }
 
@@ -85,17 +77,23 @@ func MigrateForTest(ctx context.Context, dbPool pool.Pool) error {
 	); err != nil {
 		return err
 	}
-	return postMigrate(ctx, dbPool)
+	return runPostMigrate(ctx, dbPool)
 }
 
 // postMigrate applies schema changes that AutoMigrate cannot express, most
 // notably partial unique indexes used as idempotency guards.
-func postMigrate(ctx context.Context, dbPool pool.Pool) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
+// serviceName keys the lock that serialises this service's schema steps.
+const serviceName = "operations"
 
+// runPostMigrate runs postMigrate in one transaction behind the service's
+// schema-steps lock, so overlapping setup Jobs run it one at a time.
+func runPostMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return postMigrate(ctx, tx)
+	})
+}
+
+func postMigrate(ctx context.Context, db *gorm.DB) error {
 	// Partial unique index on transfer_orders.reference. The reference column
 	// is used as a caller-supplied idempotency key (e.g. "repayment:{id}:principal")
 	// so that retries of the same logical operation resolve to a single row.
@@ -156,32 +154,28 @@ func postMigrate(ctx context.Context, dbPool pool.Pool) error {
 	return nil
 }
 
-// runBackfillOnce applies fn once per database, recording that it ran in
-// operations_backfills within the same transaction so a re-run of the setup
-// job is a no-op.
+// runBackfillOnce applies fn once per database. It claims the backfill by
+// inserting its marker row first, with ON CONFLICT DO NOTHING: a marker that
+// already exists means an earlier run applied it. db is the Serialised
+// transaction, so a failing fn rolls the marker back with it.
 func runBackfillOnce(_ context.Context, db *gorm.DB, name string, fn func(tx *gorm.DB) error) error {
 	if err := db.Exec(
 		"CREATE TABLE IF NOT EXISTS operations_backfills (name text PRIMARY KEY, applied_at timestamptz NOT NULL)",
 	).Error; err != nil {
 		return err
 	}
-	return db.Transaction(func(tx *gorm.DB) error {
-		var applied int64
-		if err := tx.Table("operations_backfills").Where("name = ?", name).Count(&applied).Error; err != nil {
-			return err
-		}
-		if applied > 0 {
-			return nil
-		}
-		if err := fn(tx); err != nil {
-			return err
-		}
-		return tx.Exec(
-			"INSERT INTO operations_backfills (name, applied_at) VALUES (?, ?)",
-			name,
-			time.Now().UTC(),
-		).Error
-	})
+	claimed := db.Exec(
+		"INSERT INTO operations_backfills (name, applied_at) VALUES (?, ?) ON CONFLICT (name) DO NOTHING",
+		name,
+		time.Now().UTC(),
+	)
+	if claimed.Error != nil {
+		return claimed.Error
+	}
+	if claimed.RowsAffected == 0 {
+		return nil
+	}
+	return fn(db)
 }
 
 func createPartialUniqueIndex(db *gorm.DB, indexName, table, column, whereClause string) error {

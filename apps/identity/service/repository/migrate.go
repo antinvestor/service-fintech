@@ -38,7 +38,7 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 
 	// Run pre-migrations before AutoMigrate to handle table renames and the
 	// column type changes AutoMigrate cannot perform on its own.
-	if preErr := preMigrate(ctx, dbPool); preErr != nil {
+	if preErr := runPreMigrate(ctx, dbPool); preErr != nil {
 		util.Log(ctx).WithError(preErr).Error("preMigrate -- failed")
 		return preErr
 	}
@@ -59,7 +59,7 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 		return migrateErr
 	}
 
-	if postErr := postMigrate(ctx, dbPool); postErr != nil {
+	if postErr := runPostMigrate(ctx, dbPool); postErr != nil {
 		util.Log(ctx).WithError(postErr).Error("postMigrate -- failed")
 		return postErr
 	}
@@ -67,19 +67,29 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 	return nil
 }
 
+// serviceName keys the lock that serialises this service's schema steps.
+const serviceName = "identity"
+
+// runPreMigrate runs preMigrate in one transaction behind the service's
+// schema-steps lock, so overlapping setup Jobs run it one at a time.
+func runPreMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return preMigrate(ctx, tx)
+	})
+}
+
+// runPostMigrate runs postMigrate the same way.
+func runPostMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return postMigrate(ctx, tx)
+	})
+}
+
 // preMigrate handles structural changes that must happen before GORM AutoMigrate.
 // Currently renames the 'banks' table to 'organizations' and updates foreign key columns.
 //
 //nolint:gocognit // migration steps are inherently sequential
-func preMigrate(
-	ctx context.Context,
-	dbPool pool.Pool,
-) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
-
+func preMigrate(ctx context.Context, db *gorm.DB) error {
 	migrator := db.Migrator()
 
 	// Rename banks → organizations if the old table exists
@@ -89,8 +99,9 @@ func preMigrate(
 			return err
 		}
 
-		// Rename indexes
-		safeRenameIndex(db, "organizations", "uq_bank_code", "uq_organization_code")
+		if err := dbmigrate.RenameIndex(db, "uq_bank_code", "uq_organization_code"); err != nil {
+			return err
+		}
 	}
 
 	// Rename branches → org_units before AutoMigrate so the canonical hierarchy table is used.
@@ -99,9 +110,6 @@ func preMigrate(
 		if err := db.Exec("ALTER TABLE branches RENAME TO org_units").Error; err != nil {
 			return err
 		}
-
-		safeRenameIndex(db, "org_units", "idx_branch_organization", "idx_branch_organization")
-		safeRenameIndex(db, "org_units", "uq_branch_code", "uq_branch_code")
 	}
 
 	// Rename bank_id → organization_id in org_units if the old column exists.
@@ -111,7 +119,9 @@ func preMigrate(
 			return err
 		}
 
-		safeRenameIndex(db, "org_units", "idx_branch_bank", "idx_branch_organization")
+		if err := dbmigrate.RenameIndex(db, "idx_branch_bank", "idx_branch_organization"); err != nil {
+			return err
+		}
 	}
 
 	// Add organization_type column if it doesn't exist on organizations table
@@ -248,11 +258,6 @@ func columnIsInteger(db *gorm.DB, table, column string) (bool, error) {
 	}
 }
 
-func safeRenameIndex(db *gorm.DB, _, oldName, newName string) {
-	// PostgreSQL syntax for renaming indexes
-	db.Exec("ALTER INDEX IF EXISTS " + oldName + " RENAME TO " + newName)
-}
-
 type searchableTerm struct {
 	Weight string
 	Expr   string
@@ -263,12 +268,7 @@ type searchableSpec struct {
 	Terms []searchableTerm
 }
 
-func postMigrate(ctx context.Context, dbPool pool.Pool) error { //nolint:funlen // sequential post-migration setup
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
-
+func postMigrate(ctx context.Context, db *gorm.DB) error { //nolint:funlen // sequential post-migration setup
 	specs := []searchableSpec{
 		{
 			Table: "organizations",
@@ -447,13 +447,10 @@ $$ LANGUAGE plpgsql;`,
 		return err
 	}
 
-	if err := db.Exec("DROP TRIGGER IF EXISTS " + triggerName + " ON " + spec.Table).Error; err != nil {
-		util.Log(ctx).WithField("table", spec.Table).WithError(err).Error("failed to drop searchable trigger")
-		return err
-	}
-
+	// CREATE OR REPLACE swaps the trigger in one statement, so no write
+	// ever lands while the table has none.
 	triggerSQL := fmt.Sprintf(
-		"CREATE TRIGGER %s BEFORE INSERT OR UPDATE ON %s FOR EACH ROW EXECUTE FUNCTION %s()",
+		"CREATE OR REPLACE TRIGGER %s BEFORE INSERT OR UPDATE ON %s FOR EACH ROW EXECUTE FUNCTION %s()",
 		triggerName,
 		spec.Table,
 		functionName,

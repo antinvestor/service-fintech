@@ -45,7 +45,7 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 	}
 
 	// Run pre-migrations before AutoMigrate to handle column renames
-	if preErr := preMigrate(ctx, dbPool); preErr != nil {
+	if preErr := runPreMigrate(ctx, dbPool); preErr != nil {
 		util.Log(ctx).WithError(preErr).Warn("preMigrate -- non-fatal pre-migration issue")
 	}
 
@@ -70,7 +70,7 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 		return migrateErr
 	}
 
-	if postErr := postMigrate(ctx, dbPool); postErr != nil {
+	if postErr := runPostMigrate(ctx, dbPool); postErr != nil {
 		util.Log(ctx).WithError(postErr).Error("postMigrate -- failed")
 		return postErr
 	}
@@ -91,12 +91,25 @@ type searchableSpec struct {
 // postMigrate creates the generated full-text column the search RPCs query.
 // Frame does not manage it, so without this step every search with a text
 // query fails against a column that does not exist.
-func postMigrate(ctx context.Context, dbPool pool.Pool) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
+// serviceName keys the lock that serialises this service's schema steps.
+const serviceName = "loans"
 
+// runPreMigrate runs preMigrate in one transaction behind the service's
+// schema-steps lock, so overlapping setup Jobs run it one at a time.
+func runPreMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return preMigrate(ctx, tx)
+	})
+}
+
+// runPostMigrate runs postMigrate the same way.
+func runPostMigrate(ctx context.Context, dbPool pool.Pool) error {
+	return dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		return postMigrate(ctx, tx)
+	})
+}
+
+func postMigrate(ctx context.Context, db *gorm.DB) error {
 	specs := []searchableSpec{
 		{
 			Table: "loan_products",
@@ -172,13 +185,10 @@ $$ LANGUAGE plpgsql;`,
 		return err
 	}
 
-	if err := db.Exec("DROP TRIGGER IF EXISTS " + triggerName + " ON " + spec.Table).Error; err != nil {
-		util.Log(ctx).WithField("table", spec.Table).WithError(err).Error("failed to drop searchable trigger")
-		return err
-	}
-
+	// CREATE OR REPLACE swaps the trigger in one statement, so no write
+	// ever lands while the table has none.
 	triggerSQL := fmt.Sprintf(
-		"CREATE TRIGGER %s BEFORE INSERT OR UPDATE ON %s FOR EACH ROW EXECUTE FUNCTION %s()",
+		"CREATE OR REPLACE TRIGGER %s BEFORE INSERT OR UPDATE ON %s FOR EACH ROW EXECUTE FUNCTION %s()",
 		triggerName, spec.Table, functionName,
 	)
 	if err := db.Exec(triggerSQL).Error; err != nil {
@@ -215,12 +225,7 @@ func buildSearchableExpression(terms []searchableTerm, prefix string) string {
 }
 
 // preMigrate renames bank_id columns to organization_id across loan tables.
-func preMigrate(ctx context.Context, dbPool pool.Pool) error {
-	db := dbPool.DB(ctx, false)
-	if db == nil {
-		return nil
-	}
-
+func preMigrate(ctx context.Context, db *gorm.DB) error {
 	migrator := db.Migrator()
 
 	// Rename bank_id → organization_id in loan_products
@@ -228,7 +233,9 @@ func preMigrate(ctx context.Context, dbPool pool.Pool) error {
 		if err := renameColumnIfExists(ctx, db, "loan_products", "bank_id", "organization_id"); err != nil {
 			return err
 		}
-		safeRenameIndex(db, "loan_products", "idx_lp_bank", "idx_lp_organization")
+		if err := dbmigrate.RenameIndex(db, "idx_lp_bank", "idx_lp_organization"); err != nil {
+			return err
+		}
 	}
 
 	// Rename bank_id → organization_id in loan_accounts
@@ -236,7 +243,9 @@ func preMigrate(ctx context.Context, dbPool pool.Pool) error {
 		if err := renameColumnIfExists(ctx, db, "loan_accounts", "bank_id", "organization_id"); err != nil {
 			return err
 		}
-		safeRenameIndex(db, "loan_accounts", "idx_la_bank", "idx_la_organization")
+		if err := dbmigrate.RenameIndex(db, "idx_la_bank", "idx_la_organization"); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -245,16 +254,15 @@ func preMigrate(ctx context.Context, dbPool pool.Pool) error {
 func renameColumnIfExists(ctx context.Context, db *gorm.DB, table, oldCol, newCol string) error {
 	// Check if old column exists before renaming
 	var count int64
-	db.Raw(`SELECT count(*) FROM information_schema.columns
-		WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?`, table, oldCol).Scan(&count)
+	if err := db.Raw(`SELECT count(*) FROM information_schema.columns
+		WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?`, table, oldCol).
+		Scan(&count).Error; err != nil {
+		return err
+	}
 	if count > 0 {
 		util.Log(ctx).WithField("table", table).WithField("old", oldCol).WithField("new", newCol).
 			Info("preMigrate -- renaming column")
 		return db.Exec("ALTER TABLE " + table + " RENAME COLUMN " + oldCol + " TO " + newCol).Error
 	}
 	return nil
-}
-
-func safeRenameIndex(db *gorm.DB, _ string, oldName, newName string) {
-	db.Exec("ALTER INDEX IF EXISTS " + oldName + " RENAME TO " + newName)
 }

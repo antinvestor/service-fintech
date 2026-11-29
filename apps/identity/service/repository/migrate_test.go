@@ -32,8 +32,10 @@ import (
 	"github.com/pitabwire/frame/v3/tenancy"
 	"github.com/pitabwire/util"
 	"github.com/stretchr/testify/suite"
+	"gorm.io/gorm"
 
 	"github.com/antinvestor/service-fintech/apps/identity/service/models"
+	"github.com/antinvestor/service-fintech/pkg/dbmigrate"
 )
 
 type migrateSuite struct {
@@ -122,7 +124,7 @@ func (s *migrateSuite) TestPostMigrateAddsSearchableColumnsAndSupportsSearchQuer
 
 	superDB := dbPool.DB(ctx, false)
 	s.Require().NoError(superDB.AutoMigrate(migrationModels...))
-	s.Require().NoError(postMigrate(ctx, dbPool))
+	s.Require().NoError(runPostMigrate(ctx, dbPool))
 
 	// Raw AutoMigrate does not run frame's tenancy install, so install
 	// the RLS policies explicitly, grant the test role access, then
@@ -273,4 +275,77 @@ func (s *migrateSuite) TestPreMigrateConvertsLegacyEnumColumns() {
 
 	// Re-running the conversion is a no-op rather than an error.
 	s.Require().NoError(convertLegacyEnumColumns(ctx, gormDB))
+}
+
+// Overlapping setup Jobs run the pre- and post-migrate steps at the same
+// moment. Each must succeed, and every searchable table keeps exactly one
+// trigger.
+func (s *migrateSuite) TestOverlappingSchemaStepsAllSucceed() {
+	ctx := s.T().Context()
+	db := s.databaseResource(ctx)
+	dsn, cleanup, err := db.GetRandomisedDS(ctx, util.RandomAlphaNumericString(8))
+	s.Require().NoError(err)
+	s.T().Cleanup(func() { cleanup(context.Background()) })
+
+	ctx, svc := frame.NewServiceWithContext(ctx,
+		frame.WithName("identity-migrate-steps"),
+		frame.WithDatastore(pool.WithConnection(dsn.String(), false)),
+	)
+	s.T().Cleanup(func() { svc.Stop(ctx) })
+	svc.Init(ctx)
+	s.Require().NoError(Migrate(ctx, svc.DatastoreManager(), "../../migrations"))
+	dbPool := svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName)
+
+	const jobs = 8
+	errs := make(chan error, 2*jobs)
+	for range jobs {
+		go func() { errs <- runPreMigrate(ctx, dbPool) }()
+		go func() { errs <- runPostMigrate(ctx, dbPool) }()
+	}
+	for range 2 * jobs {
+		s.Require().NoError(<-errs)
+	}
+
+	var triggers int64
+	s.Require().NoError(dbPool.DB(ctx, false).Raw(
+		`SELECT count(*) FROM pg_trigger WHERE tgname LIKE '%_searchable_trigger' AND NOT tgisinternal`,
+	).Scan(&triggers).Error)
+	s.Equal(int64(14), triggers, "one searchable trigger per table")
+}
+
+// RenameIndex runs inside the Serialised transaction, so a rename that has
+// nothing to do must not fail: a failed statement would abort every step
+// after it.
+func (s *migrateSuite) TestRenameIndexLeavesTheTransactionUsable() {
+	ctx := s.T().Context()
+	db := s.databaseResource(ctx)
+	dsn, cleanup, err := db.GetRandomisedDS(ctx, util.RandomAlphaNumericString(8))
+	s.Require().NoError(err)
+	s.T().Cleanup(func() { cleanup(context.Background()) })
+
+	ctx, svc := frame.NewServiceWithContext(ctx,
+		frame.WithName("identity-rename-index"),
+		frame.WithDatastore(pool.WithConnection(dsn.String(), false)),
+	)
+	s.T().Cleanup(func() { svc.Stop(ctx) })
+	svc.Init(ctx)
+	dbPool := svc.DatastoreManager().GetPool(ctx, datastore.DefaultPoolName)
+
+	s.Require().NoError(dbmigrate.Serialised(ctx, dbPool, serviceName, func(tx *gorm.DB) error {
+		s.Require().NoError(tx.Exec("CREATE TABLE rename_probe (a int, b int)").Error)
+		s.Require().NoError(tx.Exec("CREATE INDEX idx_probe_a ON rename_probe (a)").Error)
+		s.Require().NoError(tx.Exec("CREATE INDEX idx_probe_b ON rename_probe (b)").Error)
+
+		s.Require().NoError(dbmigrate.RenameIndex(tx, "idx_probe_a", "idx_probe_a"), "same name")
+		s.Require().NoError(dbmigrate.RenameIndex(tx, "idx_probe_missing", "idx_probe_x"), "old one missing")
+		s.Require().NoError(dbmigrate.RenameIndex(tx, "idx_probe_a", "idx_probe_b"), "new one exists")
+		s.Require().NoError(dbmigrate.RenameIndex(tx, "idx_probe_a", "idx_probe_c"), "renamed")
+		return nil
+	}))
+
+	var names []string
+	s.Require().NoError(dbPool.DB(ctx, false).Raw(
+		"SELECT indexname FROM pg_indexes WHERE tablename = 'rename_probe' ORDER BY indexname",
+	).Scan(&names).Error)
+	s.Equal([]string{"idx_probe_b", "idx_probe_c"}, names)
 }
