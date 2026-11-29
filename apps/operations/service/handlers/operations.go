@@ -31,6 +31,7 @@ import (
 	"github.com/pitabwire/frame/v3/workerpool"
 	moneyx "github.com/pitabwire/util/moneyx"
 	"google.golang.org/protobuf/types/known/timestamppb"
+	"gorm.io/gorm"
 
 	"github.com/antinvestor/service-fintech/apps/operations/service/business"
 	"github.com/antinvestor/service-fintech/apps/operations/service/models"
@@ -359,6 +360,22 @@ func (s *OperationsServer) IncomingPaymentSearch(
 	req *operationsv1.IncomingPaymentSearchRequest,
 	stream operationsv1connect.OperationsServiceIncomingPaymentSearchServerStream,
 ) error {
+	results, err := s.ipRepo.Search(ctx, incomingPaymentSearchQuery(req))
+	if err != nil {
+		return apperrors.CleanErr(err)
+	}
+	return workerpool.ConsumeResultStream(ctx, results, func(batch []*models.IncomingPayment) error {
+		out := make([]*operationsv1.IncomingPaymentObject, 0, len(batch))
+		for _, payment := range batch {
+			out = append(out, incomingPaymentToAPI(payment))
+		}
+		return stream.Send(&operationsv1.IncomingPaymentSearchResponse{Data: out})
+	})
+}
+
+// incomingPaymentSearchQuery builds the repository query for an
+// IncomingPaymentSearch request.
+func incomingPaymentSearchQuery(req *operationsv1.IncomingPaymentSearchRequest) *data.SearchQuery {
 	offset := 0
 	limit := pagination.DefaultLimit
 	if cursor := req.GetCursor(); cursor != nil {
@@ -371,7 +388,9 @@ func (s *OperationsServer) IncomingPaymentSearch(
 
 	andQueryVal := map[string]any{}
 	if req.GetUnmatchedOnly() {
-		andQueryVal["coalesce(owner_id, '') = ?"] = ""
+		// Compound predicate: frame's filter-key grammar rejects function calls,
+		// so the NULL-or-empty owner check is a code-built clause.
+		searchOpts = append(searchOpts, data.WithSearchClauses(gorm.Expr("(owner_id IS NULL OR owner_id = '')")))
 		andQueryVal["state = ?"] = constants.StateJustCreated
 	}
 	if productID := strings.TrimSpace(req.GetProductId()); productID != "" {
@@ -389,17 +408,7 @@ func (s *OperationsServer) IncomingPaymentSearch(
 		}))
 	}
 
-	results, err := s.ipRepo.Search(ctx, data.NewSearchQuery(searchOpts...))
-	if err != nil {
-		return apperrors.CleanErr(err)
-	}
-	return workerpool.ConsumeResultStream(ctx, results, func(batch []*models.IncomingPayment) error {
-		out := make([]*operationsv1.IncomingPaymentObject, 0, len(batch))
-		for _, payment := range batch {
-			out = append(out, incomingPaymentToAPI(payment))
-		}
-		return stream.Send(&operationsv1.IncomingPaymentSearchResponse{Data: out})
-	})
+	return data.NewSearchQuery(searchOpts...)
 }
 
 func (s *OperationsServer) IncomingPaymentAssign(
