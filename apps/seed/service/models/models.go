@@ -240,10 +240,9 @@ type LoanRequest struct {
 	LoanAccountID  string `gorm:"type:varchar(50);index:idx_lr_loan"`
 	DisbursementID string `gorm:"type:varchar(50)"`
 
-	// IdempotencyKey is required on every request. Uniqueness is enforced by a
-	// partial index created in postMigrate (idempotency_key <> '') so legacy
-	// rows without one do not collide.
-	IdempotencyKey string `gorm:"type:varchar(255);index:idx_lr_idempotency"`
+	// IdempotencyKey is required on every request. The unique index covers
+	// only non-empty keys (idempotency_key <> '').
+	IdempotencyKey string `gorm:"type:varchar(255);index:idx_lr_idempotency;uniqueIndex:uq_seed_loan_requests_idempotency_key,where:idempotency_key <> ''"`
 
 	RequestedAt *time.Time
 	ApprovedAt  *time.Time
@@ -262,7 +261,9 @@ func (LoanRequest) TableName() string { return "seed_loan_requests" }
 type UssdPin struct {
 	data.BaseModel
 
-	ProfileID string `gorm:"type:varchar(50);index:idx_ussd_pin_profile"`
+	// One PIN per borrower profile in a partition. partition_id comes from
+	// the embedded BaseModel, so the index names both columns itself.
+	ProfileID string `gorm:"type:varchar(50);index:idx_ussd_pin_profile;uniqueIndex:uq_seed_ussd_pins_profile,expression:partition_id\\, profile_id,where:deleted_at IS NULL"`
 	// PinHash is "argon2id$<salt b64>$<hash b64>"; empty until a PIN is set.
 	PinHash string `gorm:"type:varchar(255)"`
 	// FailedAttempts counts wrong PINs since the last good one; at the limit

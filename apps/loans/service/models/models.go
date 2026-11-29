@@ -35,6 +35,9 @@ import (
 // table, which row-level security does not narrow.
 type LoanAccount struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable                    string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(client_id, '')), 'A') || setweight(to_tsvector('english', coalesce(loan_request_id, '')), 'A') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(product_id, '')), 'B') || setweight(to_tsvector('english', coalesce(agent_id, '')), 'C') || setweight(to_tsvector('english', coalesce(branch_id, '')), 'C') || setweight(to_tsvector('english', coalesce(payment_account_ref, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_loan_accounts_searchable,type:gin"`
 	LoanRequestID                 string `gorm:"type:varchar(50);index:idx_la_loan_request"`
 	ProductID                     string `gorm:"type:varchar(50);index:idx_la_product"`
 	ClientID                      string `gorm:"type:varchar(50);index:idx_la_client"`
@@ -343,6 +346,9 @@ func (m *LoanBalance) ToAPI() *loansv1.LoanBalanceObject {
 
 type LoanProduct struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable           string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(name, '')), 'A') || setweight(to_tsvector('english', coalesce(code, '')), 'A') || setweight(to_tsvector('english', coalesce(description, '')), 'B') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(currency_code, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_loan_products_searchable,type:gin"`
 	OrganizationID       string `gorm:"type:varchar(50);index:idx_lp_organization"`
 	Name                 string `gorm:"type:varchar(255)"`
 	Code                 string `gorm:"type:varchar(50);index:idx_lp_code"`

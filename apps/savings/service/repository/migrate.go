@@ -30,8 +30,18 @@ func Migrate(ctx context.Context, dbManager datastore.Manager, migrationPath str
 		return err
 	}
 
-	return dbManager.Migrate(ctx, dbPool, migrationPath,
-		&models.SavingsProduct{}, &models.SavingsAccount{}, &models.Deposit{},
-		&models.Withdrawal{}, &models.InterestAccrual{}, &models.SavingsBalance{},
-		&audit.Event{})
+	return dbManager.Migrate(ctx, dbPool, migrationPath, Models()...)
+}
+
+// Models are the models the service's schema is built from.
+func Models() []any {
+	return []any{
+		&models.SavingsProduct{},
+		&models.SavingsAccount{},
+		&models.Deposit{},
+		&models.Withdrawal{},
+		&models.InterestAccrual{},
+		&models.SavingsBalance{},
+		&audit.Event{},
+	}
 }

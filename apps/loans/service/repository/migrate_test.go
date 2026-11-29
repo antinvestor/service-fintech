@@ -415,24 +415,3 @@ func (s *migrateSuite) TestHasUnfailedDisbursement() {
 	s.Require().NoError(err)
 	s.False(has, "a refused payout does not")
 }
-
-// Overlapping setup Jobs run the post-migrate step at the same moment. Each
-// must succeed, and every searchable table keeps exactly one trigger.
-func (s *migrateSuite) TestOverlappingPostMigrateStepsAllSucceed() {
-	e := s.newEnv()
-
-	const jobs = 8
-	errs := make(chan error, jobs)
-	for range jobs {
-		go func() { errs <- repository.RunPostMigrate(e.ctx, e.dbPool) }()
-	}
-	for range jobs {
-		s.Require().NoError(<-errs)
-	}
-
-	var triggers int64
-	s.Require().NoError(e.dbPool.DB(e.ctx, false).Raw(
-		`SELECT count(*) FROM pg_trigger WHERE tgname LIKE '%_searchable_trigger' AND NOT tgisinternal`,
-	).Scan(&triggers).Error)
-	s.Equal(int64(3), triggers, "one searchable trigger per table")
-}

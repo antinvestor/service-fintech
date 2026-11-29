@@ -30,6 +30,9 @@ import (
 
 type LoanRequest struct {
 	data.BaseModel
+	// Searchable is the full-text vector the search RPCs match. Postgres
+	// computes it on every write; gorm never reads or writes it.
+	Searchable        string `gorm:"type:tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english', coalesce(client_id, '')), 'A') || setweight(to_tsvector('english', coalesce(source_request_id, '')), 'A') || setweight(to_tsvector('english', coalesce(purpose, '')), 'B') || setweight(to_tsvector('english', coalesce(organization_id, '')), 'B') || setweight(to_tsvector('english', coalesce(agent_id, '')), 'C') || setweight(to_tsvector('english', coalesce(branch_id, '')), 'C') || setweight(to_tsvector('english', coalesce(source_service, '')), 'C') || setweight(to_tsvector('english', coalesce(properties::text, '')), 'C')) STORED;->:false;<-:false;index:idx_loan_requests_searchable,type:gin"`
 	ProductID         string `gorm:"type:varchar(50);index:idx_lr_product"`
 	ClientID          string `gorm:"type:varchar(50);index:idx_lr_client"`
 	AgentID           string `gorm:"type:varchar(50);index:idx_lr_agent"`

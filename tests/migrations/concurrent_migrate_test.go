@@ -61,15 +61,16 @@ var services = []struct {
 	name    string
 	migrate migrateFunc
 	dir     string
+	models  func() []any
 }{
-	{"funding", fundingrepo.Migrate, "../../apps/funding/migrations"},
-	{"identity", identityrepo.Migrate, "../../apps/identity/migrations"},
-	{"limits", limitsrepo.Migrate, "../../apps/limits/migrations"},
-	{"loans", loansrepo.Migrate, "../../apps/loans/migrations"},
-	{"operations", operationsrepo.Migrate, "../../apps/operations/migrations"},
-	{"savings", savingsrepo.Migrate, "../../apps/savings/migrations"},
-	{"seed", seedrepo.Migrate, ""},
-	{"stawi", stawirepo.Migrate, ""},
+	{"funding", fundingrepo.Migrate, "../../apps/funding/migrations", fundingrepo.Models},
+	{"identity", identityrepo.Migrate, "../../apps/identity/migrations", identityrepo.Models},
+	{"limits", limitsrepo.Migrate, "../../apps/limits/migrations", limitsrepo.Models},
+	{"loans", loansrepo.Migrate, "../../apps/loans/migrations", loansrepo.Models},
+	{"operations", operationsrepo.Migrate, "../../apps/operations/migrations", operationsrepo.Models},
+	{"savings", savingsrepo.Migrate, "../../apps/savings/migrations", savingsrepo.Models},
+	{"seed", seedrepo.Migrate, "", seedrepo.Models},
+	{"stawi", stawirepo.Migrate, "", stawirepo.Models},
 }
 
 type concurrentMigrateSuite struct {
@@ -143,9 +144,8 @@ func (s *concurrentMigrateSuite) TestOverlappingFirstDeployMigrations() {
 				require.NoError(t, <-errs, "an overlapping first-deploy migrate failed")
 			}
 
-			// A later deploy finds the schema in place, so the overlapping
-			// Jobs spend almost all their time in the service's own pre- and
-			// post-migrate steps, at the same moment.
+			// A later deploy finds the schema in place and must change
+			// nothing, however many Jobs overlap.
 			for redeploy := 1; redeploy <= redeploys; redeploy++ {
 				for range overlappingJobs {
 					go func() { errs <- migrateAsJob(t, svc.name, dsn, svc.migrate, svc.dir) }()

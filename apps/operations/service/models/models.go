@@ -40,11 +40,15 @@ type TransferOrder struct {
 	Amount           int64  // minor units
 	Currency         string `gorm:"type:varchar(3)"`
 	OrderType        int32  `gorm:"column:order_type;index:idx_to_type"` // TransferType
-	Reference        string `gorm:"type:varchar(255)"`
-	Description      string `gorm:"type:text"`
-	ExtraData        data.JSONMap
-	State            int32
-	Properties       data.JSONMap
+	// Reference is a caller-supplied idempotency key (e.g.
+	// "repayment:{id}:principal"), so retries of one logical operation
+	// resolve to a single row. Legacy rows with an empty reference are
+	// excluded from the uniqueness.
+	Reference   string `gorm:"type:varchar(255);uniqueIndex:uq_transfer_orders_reference,where:reference <> ''"`
+	Description string `gorm:"type:text"`
+	ExtraData   data.JSONMap
+	State       int32
+	Properties  data.JSONMap
 	// LedgerTransactionID is the id the ledger returned when the posting
 	// landed. A retry of an order that carries one skips the ledger call: the
 	// money has moved, only the side effects or the completion mark are owed.
@@ -110,11 +114,14 @@ func (m *TransferOrder) PayoutDestination() string { return m.payout.destination
 // Obligation represents a financial obligation for a member.
 type Obligation struct {
 	data.BaseModel
-	MembershipID   string `gorm:"type:varchar(50);index:idx_obl_member;not null"`
-	CauseType      string `gorm:"type:varchar(50)"`
+	// A group member owes one savings and at most one penalty per period;
+	// raising either is retried by the group service, so the database is
+	// what keeps a retry from charging the member twice.
+	MembershipID   string `gorm:"type:varchar(50);index:idx_obl_member;not null;uniqueIndex:uq_obligations_member_period_cause,priority:1,where:cause_type IN ('periodic_saving'\\, 'penalty') AND deleted_at IS NULL"`
+	CauseType      string `gorm:"type:varchar(50);uniqueIndex:uq_obligations_member_period_cause,priority:3"`
 	CauseID        string `gorm:"type:varchar(50)"`
 	ObligationType int32  `gorm:"column:obligation_type"` // ObligationType
-	PeriodID       string `gorm:"type:varchar(50);index:idx_obl_period"`
+	PeriodID       string `gorm:"type:varchar(50);index:idx_obl_period;uniqueIndex:uq_obligations_member_period_cause,priority:2"`
 	Amount         int64  // minor units
 	Currency       string `gorm:"type:varchar(3)"`
 	Deadline       *time.Time
@@ -129,12 +136,15 @@ func (m *Obligation) TableName() string { return "obligations" }
 // IncomingPayment represents a received payment before identification/allocation.
 type IncomingPayment struct {
 	data.BaseModel
-	PayableID     string `gorm:"type:varchar(50)"`
-	PayableType   string `gorm:"type:varchar(50)"`
-	Amount        int64  // minor units
-	Currency      string `gorm:"type:varchar(3)"`
-	Description   string `gorm:"type:text"`
-	TransactionID string `gorm:"type:varchar(100);index:idx_ip_txn"`
+	PayableID   string `gorm:"type:varchar(50)"`
+	PayableType string `gorm:"type:varchar(50)"`
+	Amount      int64  // minor units
+	Currency    string `gorm:"type:varchar(3)"`
+	Description string `gorm:"type:text"`
+	// TransactionID is the payment provider's id, the dedupe key for
+	// inbound notifications: a retried notification must not create a
+	// second payment row.
+	TransactionID string `gorm:"type:varchar(100);index:idx_ip_txn;uniqueIndex:uq_incoming_payments_transaction_id,where:transaction_id <> ''"`
 	OwnerID       string `gorm:"type:varchar(50);index:idx_ip_owner"`
 	OwnerType     string `gorm:"type:varchar(50)"`
 	State         int32
