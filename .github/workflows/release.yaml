@@ -36,7 +36,7 @@ jobs:
   opl-push:
     permissions:
       contents: read
-    uses: antinvestor/common/.github/workflows/opl-push.yml@0b3d2df096df7fb7bff3e91a8dcb12e0094b1a04 # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/opl-push.yml@4bd126c00c9e0cbd286bc898e848f04c777967d4 # antinvestor/common main
     with:
       opl_source: apps/default
     secrets:
