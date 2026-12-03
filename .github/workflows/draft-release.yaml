@@ -7,4 +7,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: antinvestor/common/.github/workflows/draft-release.yml@2750e98dc3e11018f85691fc69524af745caeb69 # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/draft-release.yml@075d547835f80f596fbb8cb910f370874d0fa10a # antinvestor/common main
