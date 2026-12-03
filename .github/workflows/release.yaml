@@ -26,7 +26,7 @@ jobs:
     if: github.event_name == 'push'
     permissions:
       contents: read
-    uses: antinvestor/common/.github/workflows/buf-push.yaml@2750e98dc3e11018f85691fc69524af745caeb69 # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/buf-push.yaml@075d547835f80f596fbb8cb910f370874d0fa10a # antinvestor/common main
     secrets:
       buf_token: ${{ secrets.BUF_TOKEN }}
 
