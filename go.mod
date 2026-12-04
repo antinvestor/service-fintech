@@ -22,7 +22,7 @@ require (
 	buf.build/gen/go/antinvestor/loans/connectrpc/go/v2 v2.0.2-20261027105418-c6657b5a5f5e.1
 	buf.build/gen/go/antinvestor/loans/protocolbuffers/go v1.36.12-20261027105418-c6657b5a5f5e.2
 	buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.0.2-20260831182621-e7d71a2bcc5d.1
-	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20260831182621-e7d71a2bcc5d.2
+	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261130211919-586ddff1551f.2
 	buf.build/gen/go/antinvestor/operations/connectrpc/go/v2 v2.0.2-20261027105418-744ce360004e.1
 	buf.build/gen/go/antinvestor/operations/protocolbuffers/go v1.36.12-20261027105418-744ce360004e.2
 	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.0.2-20261120074459-2f443f3744c9.1
