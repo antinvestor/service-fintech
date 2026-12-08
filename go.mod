@@ -33,7 +33,7 @@ require (
 	buf.build/gen/go/antinvestor/savings/protocolbuffers/go v1.36.12-20261027105418-3ec0368772e1.2
 	buf.build/gen/go/antinvestor/tenancy/connectrpc/go/v2 v2.0.2-20260831112830-2b2240b00a45.1
 	buf.build/gen/go/antinvestor/tenancy/protocolbuffers/go v1.36.12-20260831112830-2b2240b00a45.2
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	connectrpc.com/connect/v2 v2.0.2
 	github.com/antinvestor/common/audit v0.1.1
 	github.com/antinvestor/common/notification v0.2.1
