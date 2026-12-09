@@ -15,4 +15,4 @@ jobs:
       contents: write
       pull-requests: write
       statuses: read
-    uses: antinvestor/common/.github/workflows/auto-merge-labeled.yml@2187bd378641cd1521dd700324df48571657b78f # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/auto-merge-labeled.yml@d7d3cd5e5f709618b5e67283ddca0ad97bf9d627 # antinvestor/common main
