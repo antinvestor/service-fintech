@@ -5,4 +5,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: antinvestor/common/.github/workflows/dependabot-auto-merge.yml@d7d3cd5e5f709618b5e67283ddca0ad97bf9d627 # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/dependabot-auto-merge.yml@af5f872500b024c03441e29b489a26f20ec7cc79 # antinvestor/common main
