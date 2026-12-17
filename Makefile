@@ -125,3 +125,16 @@ ui-build-prod: ui-generate ## Build Flutter web (production — requires OIDC/AP
 		--dart-define=OIDC_ISSUER=$(OIDC_ISSUER_PROD) \
 		--dart-define=API_BASE_URL=$(API_BASE_URL_PROD)
 	@echo "Production build: $(UI_DIR)/build/web/"
+
+# Cloudflare Worker deploy targets (cf-check, cf-deploy, cf-verify, cf-cutover).
+# The Worker serves the Flutter web build (ui/seed/build/web); see
+# antinvestor/common Makefile.cloudflare and its Pages-to-Workers runbook.
+CF_WORKER_NAME   := antinvestor
+CF_CONFIG        := ui/seed/wrangler.jsonc
+CF_ASSETS_DIR    := ui/seed/build/web
+CF_PAGES_PROJECT := antinvestor
+CF_MAKEFILE      := .tmp/Makefile.cloudflare
+ifeq (,$(wildcard $(CF_MAKEFILE)))
+  $(shell mkdir -p .tmp && curl -sSfL https://raw.githubusercontent.com/antinvestor/common/main/Makefile.cloudflare -o $(CF_MAKEFILE))
+endif
+-include $(CF_MAKEFILE)
