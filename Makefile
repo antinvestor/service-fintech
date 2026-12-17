@@ -138,3 +138,25 @@ ifeq (,$(wildcard $(CF_MAKEFILE)))
   $(shell mkdir -p .tmp && curl -sSfL https://raw.githubusercontent.com/antinvestor/common/main/Makefile.cloudflare -o $(CF_MAKEFILE))
 endif
 -include $(CF_MAKEFILE)
+
+# Path overrides for the in-repo generated Dart SDKs (sdk/dart/*). The GitHub
+# workflow writes the same block in .github/actions/flutter-setup, but Workers
+# Builds runs only the build command, so `make ui-build*` must produce it too.
+# Without it `flutter pub get` resolves antinvestor_api_* against pub.dev, where
+# they are not published (ui/operations needs antinvestor_api_operations).
+.PHONY: ui-overrides
+ui-overrides: ## Write $(UI_DIR)/pubspec_overrides.yaml for the in-repo SDKs
+	@mkdir -p $(UI_DIR)
+	@{ echo "dependency_overrides:"; \
+		for spec in sdk/dart/*/pubspec.yaml; do \
+			dir=$$(dirname "$$spec"); \
+			name=$$(sed -n 's/^name:[[:space:]]*//p' "$$spec" | head -n1); \
+			rel=$$(realpath --relative-to="$(UI_DIR)" "$$dir"); \
+			echo "  $$name:"; \
+			echo "    path: $$rel"; \
+		done; } > $(UI_DIR)/pubspec_overrides.yaml
+	@cat $(UI_DIR)/pubspec_overrides.yaml
+
+# Additive prerequisite: keeps the shared ui-deps recipe, runs the override
+# generator first.
+ui-deps: ui-overrides
