@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_identity/antinvestor_ui_identity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-typedef _PageFetch =
-    Future<List<OrganizationObject>> Function(int offset, int limit);
+typedef _PageFetch = Future<List<OrganizationObject>> Function(
+  int offset,
+  int limit,
+);
 
 class _FakeOrganizationPagedList extends OrganizationPagedList {
   _FakeOrganizationPagedList(super.query, this._fetch);

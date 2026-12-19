@@ -3,7 +3,7 @@ import 'package:antinvestor_api_profile/antinvestor_api_profile.dart'
     show ProfileServiceClient;
 import 'package:antinvestor_ui_identity/antinvestor_ui_identity.dart';
 import 'package:connectrpc/connect.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

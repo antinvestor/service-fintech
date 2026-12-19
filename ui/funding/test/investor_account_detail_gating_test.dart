@@ -1,15 +1,14 @@
 import 'package:antinvestor_api_funding/antinvestor_api_funding.dart';
 import 'package:antinvestor_ui_funding/antinvestor_ui_funding.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host({required bool canManage}) {
   return ProviderScope(
     overrides: [
-      investorAccountDetailProvider(
-        'acc-1',
-      ).overrideWith((ref) async => InvestorAccountObject(id: 'acc-1')),
+      investorAccountDetailProvider('acc-1')
+          .overrideWith((ref) async => InvestorAccountObject(id: 'acc-1')),
       investorStatementProvider.overrideWith(
         (ref, period) async => InvestorStatementResponse(),
       ),

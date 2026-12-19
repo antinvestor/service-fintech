@@ -1,5 +1,5 @@
 import 'package:antinvestor_ui_savings/antinvestor_ui_savings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pumps [child] inside a Scaffold so dialogs and snackbars have a host.

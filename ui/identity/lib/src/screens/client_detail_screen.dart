@@ -6,7 +6,7 @@ import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
 import 'package:antinvestor_ui_core/widgets/state_badge.dart';
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart'
     show ProfileInlineManager;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -278,9 +278,8 @@ class _ClientDetailContentState extends ConsumerState<_ClientDetailContent>
     try {
       await ref.read(clientNotifierProvider.notifier).save(draft);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Client updated')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Client updated')));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -596,9 +595,8 @@ Future<void> _run(
   try {
     await action();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(success)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(success)));
   } catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

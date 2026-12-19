@@ -1,6 +1,6 @@
 import 'package:antinvestor_ui_core/api/stream_helpers.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Renders a list screen's loading and error states, and hands the loaded page

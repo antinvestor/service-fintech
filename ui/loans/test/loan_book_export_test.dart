@@ -6,7 +6,7 @@ import 'package:antinvestor_ui_loans/src/providers/loan_book_export_provider.dar
 import 'package:antinvestor_ui_loans/src/utils/file_saver.dart';
 import 'package:antinvestor_ui_loans/src/widgets/loan_book_export_button.dart';
 import 'package:connectrpc/connect.dart' as connect;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

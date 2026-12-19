@@ -1,8 +1,10 @@
 import 'package:antinvestor_api_loans/antinvestor_api_loans.dart';
 import 'package:antinvestor_ui_core/api/stream_helpers.dart';
 import 'package:antinvestor_ui_core/responsive/breakpoints.dart';
+
 import '../utils/money_compat.dart';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -54,9 +56,9 @@ class _LoanBookScreenState extends ConsumerState<LoanBookScreen> {
                             'Browse all loans. Export as CSV for reporting.',
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                           ),
                         ],

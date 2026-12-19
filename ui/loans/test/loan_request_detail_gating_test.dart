@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_loans/antinvestor_api_loans.dart';
 import 'package:antinvestor_ui_loans/antinvestor_ui_loans.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,9 +23,8 @@ Widget _host({
           requestedTermDays: 30,
           submittedBy: submittedBy,
           properties: Struct(
-            fields: {
-              'data_verification_confirmed': Value(boolValue: verified),
-            }.entries,
+            fields: {'data_verification_confirmed': Value(boolValue: verified)}
+                .entries,
           ),
         ),
       ),

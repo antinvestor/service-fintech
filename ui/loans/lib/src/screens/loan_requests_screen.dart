@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:antinvestor_api_loans/antinvestor_api_loans.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
+
 import '../utils/money_compat.dart';
+
 import 'package:antinvestor_ui_core/responsive/breakpoints.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -180,9 +182,9 @@ class _LoanRequestsScreenState extends ConsumerState<LoanRequestsScreen> {
                         children: [
                           CircleAvatar(
                             radius: 14,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primaryContainer,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
                             child: Icon(
                               Icons.description_outlined,
                               size: 14,

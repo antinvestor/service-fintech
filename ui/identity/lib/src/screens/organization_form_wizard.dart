@@ -9,7 +9,7 @@ import 'package:antinvestor_ui_core/widgets/profile_badge.dart';
 import 'package:antinvestor_ui_geolocation/antinvestor_ui_geolocation.dart'
     show AreaPickerField;
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -423,9 +423,8 @@ class _OrganizationFormWizardState
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed: $e')));
       }
     }
   }
@@ -1085,8 +1084,7 @@ class _OrganizationFormWizardState
             AreaPickerField(
               selectedAreaId: _geoId,
               label: 'Coverage Area',
-              description:
-                  'The geographic region where this organization provides services.',
+              description: 'The geographic region where this organization provides services.',
               isRequired: true,
               onSelected: (area) => setState(() {
                 _geoId = area?.id ?? '';

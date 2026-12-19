@@ -5,7 +5,7 @@ import 'package:antinvestor_ui_core/analytics/metric_card.dart';
 import 'package:antinvestor_ui_core/analytics/time_range_selector.dart';
 import 'package:antinvestor_ui_core/analytics/time_series_chart.dart';
 import 'package:antinvestor_ui_core/responsive/breakpoints.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/analytics_data_source.dart';
@@ -446,9 +446,8 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w600),
     );
   }
 }

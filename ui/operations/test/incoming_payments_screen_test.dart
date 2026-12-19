@@ -2,7 +2,7 @@ import 'package:antinvestor_api_operations/antinvestor_api_operations.dart';
 import 'package:antinvestor_ui_operations/antinvestor_ui_operations.dart';
 import 'package:connectrpc/connect.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

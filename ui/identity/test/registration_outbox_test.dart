@@ -100,9 +100,8 @@ void main() {
     );
 
     expect(await outbox.submit(id), RegistrationOutcome.queued);
-    final pending = (await container.read(
-      registrationOutboxProvider.future,
-    )).single;
+    final pending = (await container.read(registrationOutboxProvider.future))
+        .single;
     expect(pending.clientId, 'client-1');
     expect(pending.details, {'occupation': 'Trader'});
 
@@ -126,9 +125,8 @@ void main() {
     final id = await outbox.capture(name: 'Amina', phone: 'abc');
 
     expect(await outbox.submit(id), RegistrationOutcome.rejected);
-    final item = (await container.read(
-      registrationOutboxProvider.future,
-    )).single;
+    final item = (await container.read(registrationOutboxProvider.future))
+        .single;
     expect(item.rejection, 'phone number is invalid');
 
     service.clientFailure = null;
