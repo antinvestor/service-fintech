@@ -14,7 +14,7 @@ jobs:
   go-lint:
     permissions:
       contents: read
-    uses: antinvestor/common/.github/workflows/golangci-lint.yml@2187bd378641cd1521dd700324df48571657b78f # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/golangci-lint.yml@af5f872500b024c03441e29b489a26f20ec7cc79 # antinvestor/common main
 
   # The shared go-test workflow runs without -race. The frame queue shutdown
   # race that once blocked -race on the app suites no longer reproduces on the
