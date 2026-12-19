@@ -11,7 +11,7 @@ abstract final class AppConfig {
   // ── Development fallbacks (debug builds only) ───────────────────────────
 
   static const _devClientId = 'd6qbqdkpf2t52mcunf6g';
-  static const _devIssuerUrl = 'https://oauth2.dev.stawi.org';
+  static const _devIssuerUrl = 'https://oauth2.stawi.org';
   static const _devApiBaseUrl = 'http://localhost:8080';
 
   // ── OAuth2 ────────────────────────────────────────────────────────────────
