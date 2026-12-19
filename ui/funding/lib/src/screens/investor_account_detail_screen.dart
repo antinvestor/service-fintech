@@ -1,7 +1,7 @@
 import 'package:antinvestor_api_funding/antinvestor_api_funding.dart'
     hide PageCursor, STATE;
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/funding_providers.dart';
@@ -313,15 +313,13 @@ class _ActionButtons extends ConsumerWidget {
   }) {
     if (!context.mounted) return;
     if (error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed: $error')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed: $error')));
       return;
     }
     if (done != true) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

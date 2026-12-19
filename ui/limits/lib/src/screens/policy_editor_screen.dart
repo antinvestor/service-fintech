@@ -15,7 +15,7 @@
 import 'package:antinvestor_api_limits/antinvestor_api_limits.dart';
 import 'package:antinvestor_ui_core/widgets/money_helpers.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

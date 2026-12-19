@@ -1,5 +1,5 @@
 # ---------- Builder ----------
-FROM --platform=$BUILDPLATFORM golang:1.26@sha256:3c3e25a4da13fd0478eed2df1eb35a0e667094a7124d3993a6a1d30f71c17e79 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27@sha256:3c3e25a4da13fd0478eed2df1eb35a0e667094a7124d3993a6a1d30f71c17e79 AS builder
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /app

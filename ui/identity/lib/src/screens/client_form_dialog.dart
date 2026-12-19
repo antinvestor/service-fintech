@@ -2,7 +2,7 @@ import 'package:antinvestor_api_field/antinvestor_api_field.dart';
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart'
     show FormFieldDefinition, FormTemplateObject, InternalTeamObject;
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../providers/client_providers.dart';
 import '../widgets/template_field_input.dart';

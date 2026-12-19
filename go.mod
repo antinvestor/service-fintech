@@ -1,32 +1,32 @@
 module github.com/antinvestor/service-fintech
 
-go 1.27.0
+go 1.27.5
 
 require (
 	buf.build/gen/go/antinvestor/audit/connectrpc/go/v2 v2.2.0-20261210192235-d2d01131c244.1
 	buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20261210190408-e1a7c9965ee3.2
 	buf.build/gen/go/antinvestor/field/connectrpc/go/v2 v2.2.0-20261209163028-81634e2676ce.1
 	buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261209163028-81634e2676ce.2
-	buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261209160704-357f7f20dc40.1
-	buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261209160704-357f7f20dc40.2
+	buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f4258aa44f.1
+	buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261219060037-83f4258aa44f.2
 	buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261209163028-bb57da158e0a.1
 	buf.build/gen/go/antinvestor/funding/protocolbuffers/go v1.36.12-20261209163028-bb57da158e0a.2
 	buf.build/gen/go/antinvestor/identity/connectrpc/go/v2 v2.2.0-20261209163028-3509019e9af0.1
 	buf.build/gen/go/antinvestor/identity/protocolbuffers/go v1.36.12-20261209163028-3509019e9af0.2
-	buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261210210056-e93025f93e28.1
-	buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261210210056-e93025f93e28.2
+	buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7ead35ae.1
+	buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2
 	buf.build/gen/go/antinvestor/limits/connectrpc/go/v2 v2.2.0-20261209163028-787cba398803.1
 	buf.build/gen/go/antinvestor/limits/protocolbuffers/go v1.36.12-20261209163028-787cba398803.2
 	buf.build/gen/go/antinvestor/loans/connectrpc/go/v2 v2.2.0-20261209163028-37712ff15cb2.1
 	buf.build/gen/go/antinvestor/loans/protocolbuffers/go v1.36.12-20261209163028-37712ff15cb2.2
-	buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.2.0-20261209161736-5ff61fb5fde9.1
-	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261209161736-5ff61fb5fde9.2
+	buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.2.0-20261219001158-e027451ab335.1
+	buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261219001158-e027451ab335.2
 	buf.build/gen/go/antinvestor/operations/connectrpc/go/v2 v2.2.0-20261209163028-b5fcf2f7f7f7.1
 	buf.build/gen/go/antinvestor/operations/protocolbuffers/go v1.36.12-20261209163028-b5fcf2f7f7f7.2
-	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.2.0-20261215063755-dceab35c7d7a.1
-	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261215063755-dceab35c7d7a.2
-	buf.build/gen/go/antinvestor/profile/connectrpc/go/v2 v2.2.0-20261210210529-525c00d878aa.1
-	buf.build/gen/go/antinvestor/profile/protocolbuffers/go v1.36.12-20261210210529-525c00d878aa.2
+	buf.build/gen/go/antinvestor/payment/connectrpc/go/v2 v2.2.0-20261218204837-4203277faa35.1
+	buf.build/gen/go/antinvestor/payment/protocolbuffers/go v1.36.12-20261218204837-4203277faa35.2
+	buf.build/gen/go/antinvestor/profile/connectrpc/go/v2 v2.2.0-20261219044045-f90d94f7f3d9.1
+	buf.build/gen/go/antinvestor/profile/protocolbuffers/go v1.36.12-20261219044045-f90d94f7f3d9.2
 	buf.build/gen/go/antinvestor/savings/connectrpc/go/v2 v2.2.0-20261209163028-7b3dc5a7b5bb.1
 	buf.build/gen/go/antinvestor/savings/protocolbuffers/go v1.36.12-20261209163028-7b3dc5a7b5bb.2
 	buf.build/gen/go/antinvestor/tenancy/connectrpc/go/v2 v2.2.0-20261210192230-57cf9ebb5537.1
@@ -36,7 +36,7 @@ require (
 	github.com/antinvestor/common/audit v0.1.1
 	github.com/antinvestor/common/notification v0.2.1
 	github.com/antinvestor/common/v3 v3.2.0
-	github.com/antinvestor/service-trustage v0.6.9
+	github.com/antinvestor/service-trustage v0.6.10
 	github.com/cockroachdb/apd/v3 v3.2.3
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/hashicorp/golang-lru/v2 v2.0.7
@@ -53,9 +53,9 @@ require (
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/metric v1.48.0
 	go.opentelemetry.io/otel/sdk/metric v1.48.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/time v0.16.0
-	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
 	google.golang.org/protobuf v1.36.12
 	gorm.io/datatypes v1.2.7
 	gorm.io/gorm v1.31.2

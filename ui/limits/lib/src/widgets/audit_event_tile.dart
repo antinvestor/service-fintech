@@ -13,8 +13,10 @@
 // limitations under the License.
 
 import 'dart:convert';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:antinvestor_api_limits/antinvestor_api_limits.dart';
+
 import '../utils/formatting.dart';
 
 class AuditEventTile extends StatelessWidget {

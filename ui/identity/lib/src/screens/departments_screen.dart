@@ -1,7 +1,7 @@
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -803,8 +803,7 @@ class _DepartmentFormDialogState extends ConsumerState<DepartmentFormDialog> {
                       ),
                       FormFieldCard(
                         label: 'Kind',
-                        description:
-                            'Function = top-level business function. Department = nested grouping.',
+                        description: 'Function = top-level business function. Department = nested grouping.',
                         isRequired: true,
                         child: DropdownButtonFormField<DepartmentKind>(
                           initialValue: _kind,
@@ -996,8 +995,7 @@ class _PositionFormDialogState extends State<PositionFormDialog> {
                       ),
                       FormFieldCard(
                         label: 'Reports To (Position ID)',
-                        description:
-                            'The position this role reports to in the hierarchy. Leave empty for top-level.',
+                        description: 'The position this role reports to in the hierarchy. Leave empty for top-level.',
                         child: TextFormField(
                           controller: _reportsToCtrl,
                           decoration: const InputDecoration(

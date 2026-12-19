@@ -1,5 +1,5 @@
 import 'package:antinvestor_api_loans/antinvestor_api_loans.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays a colored badge for loan status.
 class LoanStatusBadge extends StatelessWidget {
