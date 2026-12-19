@@ -126,6 +126,19 @@ ui-build-prod: ui-generate ## Build Flutter web (production — requires OIDC/AP
 		--dart-define=API_BASE_URL=$(API_BASE_URL_PROD)
 	@echo "Production build: $(UI_DIR)/build/web/"
 
+# Override the shared dev build: web/index.html's Content-Security-Policy only
+# allows scripts from this origin, so CanvasKit must ship with the app. Without
+# --no-web-resources-cdn the page stays blank.
+.PHONY: ui-build-dev
+ui-build-dev: ui-generate ## Build Flutter web (development)
+	cd $(UI_DIR) && "$(FLUTTER)" build web \
+		--profile \
+		--base-href="/" \
+		--no-web-resources-cdn \
+		$(_DART_DEFINES) \
+		--source-maps
+	@echo "Dev build: $(UI_DIR)/build/web/"
+
 # Cloudflare Worker deploy targets (cf-check, cf-deploy, cf-verify, cf-cutover).
 # The Worker serves the Flutter web build (ui/seed/build/web); see
 # antinvestor/common Makefile.cloudflare and its Pages-to-Workers runbook.
