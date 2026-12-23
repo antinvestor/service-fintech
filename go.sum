@@ -28,10 +28,10 @@ buf.build/gen/go/antinvestor/limits/connectrpc/go/v2 v2.2.0-20261209163028-787cb
 buf.build/gen/go/antinvestor/limits/connectrpc/go/v2 v2.2.0-20261209163028-787cba398803.1/go.mod h1:j8+GMpzek+CNJNXXkbW0i6YRrbnvwFwZqlqceNbKshk=
 buf.build/gen/go/antinvestor/limits/protocolbuffers/go v1.36.12-20261219175625-e86de36666e6.2 h1:4wMitf15xYMhAbE1z6Kur2PQ7cmKtA1E+42VtWleqtE=
 buf.build/gen/go/antinvestor/limits/protocolbuffers/go v1.36.12-20261219175625-e86de36666e6.2/go.mod h1:GOmwu5Yx7o8/iHszgMBdTydRfuUYOgV5uBE+T71GqF8=
-buf.build/gen/go/antinvestor/loans/connectrpc/go/v2 v2.2.0-20261209163028-37712ff15cb2.1 h1:UA0Key7I3mBIn22GKI95ojfVGHPC73L7VT9CQU21NlA=
-buf.build/gen/go/antinvestor/loans/connectrpc/go/v2 v2.2.0-20261209163028-37712ff15cb2.1/go.mod h1:mSvOB8gyv8av0kA4NdxA0U2xm82hkOK2rs2d7Gex+Hw=
-buf.build/gen/go/antinvestor/loans/protocolbuffers/go v1.36.12-20261209163028-37712ff15cb2.2 h1:cAgDyH4PYcxp3ACr3i8/+NFQVOUY3uNMoVbdqzWBUh4=
-buf.build/gen/go/antinvestor/loans/protocolbuffers/go v1.36.12-20261209163028-37712ff15cb2.2/go.mod h1:lboy+WyhdboYnbKvjzj5xl2kDjZzTZybc5aiKXPKpnw=
+buf.build/gen/go/antinvestor/loans/connectrpc/go/v2 v2.2.0-20261219175625-726dab454689.1 h1:sPpZEM9xOyTV2Kj3Wafgof0mVWRNDbalG8532zHmQsA=
+buf.build/gen/go/antinvestor/loans/connectrpc/go/v2 v2.2.0-20261219175625-726dab454689.1/go.mod h1:xGao+7RT9xfScf97vzEx1bStb79BVUlYmRjrLSzr74Q=
+buf.build/gen/go/antinvestor/loans/protocolbuffers/go v1.36.12-20261219175625-726dab454689.2 h1:QoVy5TLCQqjR9cLdwtqwg6b8Dmq4869r/MQWNeucP2k=
+buf.build/gen/go/antinvestor/loans/protocolbuffers/go v1.36.12-20261219175625-726dab454689.2/go.mod h1:iSdqlBA3SdvqUbT84K+0JPKy6XizR/qT1DsTSjnAsy8=
 buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.2.0-20261219001158-e027451ab335.1 h1:jjeJ3YLqgBAIevGfJg0Datzw/W66VKo1G/+GzBaIGns=
 buf.build/gen/go/antinvestor/notification/connectrpc/go/v2 v2.2.0-20261219001158-e027451ab335.1/go.mod h1:DrdUpI/4XnNvr9awsXJvHpuP5pNHAyNdNwGT4AC7kBY=
 buf.build/gen/go/antinvestor/notification/protocolbuffers/go v1.36.12-20261219001158-e027451ab335.2 h1:gOBySuBkO1mt21iQEvUS/pMdZRccoW52WByL8vRrtXo=
