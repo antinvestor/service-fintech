@@ -4,10 +4,10 @@ buf.build/gen/go/antinvestor/audit/protocolbuffers/go v1.36.12-20261210192235-d2
 buf.build/gen/go/antinvestor/audit/protocolbuffers/go v1.36.12-20261210192235-d2d01131c244.2/go.mod h1:zlyaHL0ZAlHuso5widUQ8Jrup2FH6YA7k1wnUnAUgh0=
 buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20261210190408-e1a7c9965ee3.2 h1:wEIcz5CBKYAIZGf1HUuQvHRA8INsW9/wO1wAkUcUNfw=
 buf.build/gen/go/antinvestor/common/protocolbuffers/go v1.36.12-20261210190408-e1a7c9965ee3.2/go.mod h1:UzteZEqir1uD1cix3XzytL5gpxg240MmuPFdoGKi0Es=
-buf.build/gen/go/antinvestor/field/connectrpc/go/v2 v2.2.0-20261209163028-81634e2676ce.1 h1:Axtp+eX0IyQhrHg3DucGUzSLHMDZzFAaC1rAokBvJ2I=
-buf.build/gen/go/antinvestor/field/connectrpc/go/v2 v2.2.0-20261209163028-81634e2676ce.1/go.mod h1:H/gjDq8CzLbVH42Ss1STxA0X/y/FGFY61AXMx9GpFVg=
-buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261209163028-81634e2676ce.2 h1:HIuS+u+Bsy6bgZFJ8a/Jk7P7klnAyuU0fzjcE1ZriJg=
-buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261209163028-81634e2676ce.2/go.mod h1:bfHyaxU4qNPIWJuKfS+DqMB5pjor2NFa64QvECJRxhM=
+buf.build/gen/go/antinvestor/field/connectrpc/go/v2 v2.2.0-20261219175625-b42430f5c0f0.1 h1:Lgj1YzxCkXKu7YYX8JmEQw0RPiqqImkFsTl2wzOjO+U=
+buf.build/gen/go/antinvestor/field/connectrpc/go/v2 v2.2.0-20261219175625-b42430f5c0f0.1/go.mod h1:bkmbVq+45zcB0Pnp6tIVk/ZBSNrMXw1sz7ELNo6CdS0=
+buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261219175625-b42430f5c0f0.2 h1:vMI/3/urL9JBQGPm3xP16aO/Z7QngcPmxYxtn3ySwBM=
+buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261219175625-b42430f5c0f0.2/go.mod h1:mHyCh3PoR/QtjMUcNpglH+lsfJ0NsBVGA/A0dYsNfwM=
 buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f4258aa44f.1 h1:rKzfXLrRDbQmtMBH472gU4IayQxRD44N2gTvx3odq+Y=
 buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f4258aa44f.1/go.mod h1:NJBprXlxINvDgxO0f3ztRMb4W4ARCBHLeJWKDPeeojo=
 buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261219060037-83f4258aa44f.2 h1:FfOnwnhsiuF3JPhcIPFcYzANwbN9yI2QmM0BzX7wrik=
