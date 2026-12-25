@@ -7,4 +7,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: antinvestor/common/.github/workflows/changelog.yml@2187bd378641cd1521dd700324df48571657b78f # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/changelog.yml@af5f872500b024c03441e29b489a26f20ec7cc79 # antinvestor/common main
