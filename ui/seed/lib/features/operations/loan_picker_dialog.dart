@@ -4,7 +4,7 @@ import 'package:antinvestor_ui_core/antinvestor_ui_core.dart'
     show formatMoney, friendlyError;
 import 'package:antinvestor_ui_loans/antinvestor_ui_loans.dart'
     show LoanStatusBadge, loanAccountListProvider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Searches loan accounts so staff can say which loan an unmatched payment

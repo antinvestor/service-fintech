@@ -3,13 +3,14 @@ import 'package:antinvestor_ui_audit/antinvestor_ui_audit.dart';
 import 'package:antinvestor_ui_core/auth/tenancy_context.dart';
 import 'package:antinvestor_ui_core/widgets/profile_badge.dart';
 import 'package:antinvestor_ui_core/widgets/state_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart'
     show ProfileInlineManager;
+
 import '../providers/identity_transport_provider.dart';
 import '../providers/org_unit_providers.dart';
 import '../providers/organization_providers.dart';
@@ -628,9 +629,8 @@ class _OrgUnitDetailContentState extends ConsumerState<_OrgUnitDetailContent> {
         setState(() => _orgUnit = response.data);
       }
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(successMessage)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(successMessage)));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

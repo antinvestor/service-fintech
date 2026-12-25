@@ -5,7 +5,7 @@ import 'package:antinvestor_ui_core/widgets/state_badge.dart';
 import 'package:antinvestor_ui_geolocation/antinvestor_ui_geolocation.dart'
     show AreaBadge;
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +15,10 @@ import '../providers/org_unit_providers.dart';
 import '../providers/organization_providers.dart';
 import '../widgets/org_unit_helpers.dart';
 import '../widgets/state_helpers.dart';
+
 import 'package:antinvestor_ui_profile/antinvestor_ui_profile.dart'
     show ProfileInlineManager;
+
 import 'org_unit_form_dialog.dart';
 import 'organization_form_wizard.dart';
 import 'organizations_screen.dart';
@@ -388,14 +390,13 @@ class _OrganizationDetailContentState
                                       Clipboard.setData(
                                         ClipboardData(text: orgUnit.id),
                                       );
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('ID copied'),
-                                          duration: Duration(seconds: 1),
-                                        ),
-                                      );
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            const SnackBar(
+                                              content: Text('ID copied'),
+                                              duration: Duration(seconds: 1),
+                                            ),
+                                          );
                                     },
                                     child: Icon(
                                       Icons.copy,

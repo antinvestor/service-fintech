@@ -12,8 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:antinvestor_api_limits/antinvestor_api_limits.dart';
+
 import '../utils/formatting.dart';
 
 class ApprovalDecisionTimeline extends StatelessWidget {

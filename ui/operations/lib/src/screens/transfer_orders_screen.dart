@@ -6,7 +6,8 @@ import 'package:antinvestor_api_operations/antinvestor_api_operations.dart'
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
 
 import '../utils/money_bridge.dart';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/transfer_types.dart';

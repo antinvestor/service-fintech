@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/approval_providers.dart';
@@ -45,9 +45,8 @@ class _ApprovalDecisionFormState extends ConsumerState<ApprovalDecisionForm> {
             note: _noteCtrl.text,
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Decision recorded')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Decision recorded')));
       widget.onSuccess?.call();
     } catch (e) {
       if (!mounted) return;

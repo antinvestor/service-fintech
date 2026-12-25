@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/form_template_providers.dart';
@@ -235,9 +235,8 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
           .save(_build());
       if (!mounted) return saved;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Draft saved')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Draft saved')));
       widget.onSaved?.call(saved.id);
       return saved;
     } catch (e) {

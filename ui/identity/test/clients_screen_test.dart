@@ -7,7 +7,7 @@ import 'package:antinvestor_api_identity/antinvestor_api_identity.dart'
         FormTemplateObject;
 import 'package:connectrpc/connect.dart';
 import 'package:antinvestor_ui_identity/antinvestor_ui_identity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,9 +27,8 @@ class _FakeClientPagedList extends ClientPagedList {
           name: 'Client $i',
           state: STATE.ACTIVE,
           properties: Struct(
-            fields: {
-              kClientPhoneNumberKey: Value(stringValue: '+2547000$i'),
-            }.entries,
+            fields: {kClientPhoneNumberKey: Value(stringValue: '+2547000$i')}
+                .entries,
           ),
         ),
     ];

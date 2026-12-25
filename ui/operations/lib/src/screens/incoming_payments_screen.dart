@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:antinvestor_api_operations/antinvestor_api_operations.dart'
     hide PageCursor, STATE;
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/incoming_payment_providers.dart';
