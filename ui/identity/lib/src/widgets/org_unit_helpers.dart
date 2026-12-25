@@ -1,5 +1,5 @@
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
-import 'package:flutter/material.dart' show IconData, Icons;
+import 'package:material_ui/material_ui.dart' show IconData, Icons;
 
 /// Human-readable label for an OrgUnitType.
 String orgUnitTypeLabel(OrgUnitType type) {

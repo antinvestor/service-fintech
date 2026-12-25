@@ -6,7 +6,7 @@ import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
 import 'package:antinvestor_ui_core/widgets/state_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 
@@ -84,9 +84,9 @@ class _InvestorsScreenState extends ConsumerState<InvestorsScreen> {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
                     child: Text(
                       investor.name.isNotEmpty
                           ? investor.name[0].toUpperCase()
@@ -367,8 +367,7 @@ class _InvestorFormDialogState extends State<_InvestorFormDialog> {
               ),
               FormFieldCard(
                 label: 'Profile ID',
-                description:
-                    'The unique profile identifier from the user management system',
+                description: 'The unique profile identifier from the user management system',
                 isRequired: true,
                 child: TextFormField(
                   controller: _profileIdCtrl,

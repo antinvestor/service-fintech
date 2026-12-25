@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:antinvestor_ui_core/analytics/analytics_provider.dart';
 import 'package:antinvestor_ui_core/analytics/thesa_analytics_data_source.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:antinvestor_api_savings/antinvestor_api_savings.dart'
     hide PageCursor, STATE;
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,9 +87,9 @@ class _SavingsAccountsScreenState extends ConsumerState<SavingsAccountsScreen> {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.secondaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .secondaryContainer,
                     child: Icon(
                       Icons.savings,
                       size: 14,
@@ -363,8 +363,7 @@ class _SavingsAccountCreateDialogState
               children: [
                 FormFieldCard(
                   label: 'Client ID',
-                  description:
-                      'The unique identifier of the account owner (client or group)',
+                  description: 'The unique identifier of the account owner (client or group)',
                   isRequired: true,
                   child: TextFormField(
                     key: const Key('account-client-id'),
@@ -378,8 +377,7 @@ class _SavingsAccountCreateDialogState
                 ),
                 FormFieldCard(
                   label: 'Owner Type',
-                  description:
-                      'Whether the account is owned by an individual or a group',
+                  description: 'Whether the account is owned by an individual or a group',
                   isRequired: true,
                   child: DropdownButtonFormField<SavingsAccountOwnerType>(
                     initialValue: _ownerType,
@@ -398,8 +396,7 @@ class _SavingsAccountCreateDialogState
                 ),
                 FormFieldCard(
                   label: 'Savings Product ID',
-                  description:
-                      'The savings product that defines the terms for this account',
+                  description: 'The savings product that defines the terms for this account',
                   isRequired: true,
                   child: TextFormField(
                     key: const Key('account-product-id'),

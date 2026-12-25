@@ -1,7 +1,7 @@
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_identity/antinvestor_ui_identity.dart';
 import 'package:connectrpc/connect.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,9 +55,8 @@ Widget _host({
         (ref) async => [OrganizationObject(id: 'org-1', name: 'Acme')],
       ),
       if (stored != null)
-        formTemplateDetailProvider(
-          stored.id,
-        ).overrideWith((ref) async => stored),
+        formTemplateDetailProvider(stored.id)
+            .overrideWith((ref) async => stored),
     ],
     child: MaterialApp(
       home: Scaffold(

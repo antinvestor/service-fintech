@@ -1,6 +1,6 @@
 import 'package:antinvestor_api_operations/antinvestor_api_operations.dart';
 import 'package:antinvestor_ui_operations/antinvestor_ui_operations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,9 +30,8 @@ Widget _harness(TransferOrderPage page) {
   const filter = (query: '', orderType: null);
   return ProviderScope(
     overrides: [
-      transferOrderListProvider(
-        filter,
-      ).overrideWith(() => _FakeTransferOrderList(filter, page)),
+      transferOrderListProvider(filter)
+          .overrideWith(() => _FakeTransferOrderList(filter, page)),
     ],
     child: const MaterialApp(home: Scaffold(body: TransferOrdersScreen())),
   );

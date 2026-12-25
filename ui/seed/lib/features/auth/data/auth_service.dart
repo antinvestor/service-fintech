@@ -7,7 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:openid_client/openid_client.dart';
 
 import '../../../core/config/auth_constants.dart';
+
 import 'package:antinvestor_ui_core/logging/app_logger.dart';
+
 import 'platform/auth_platform.dart';
 import 'platform/auth_platform_stub.dart'
     if (dart.library.io) 'platform/auth_platform_io.dart'

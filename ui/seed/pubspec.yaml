@@ -4,16 +4,17 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  cupertino_icons: ^1.0.9
-  antinvestor_ui_core: ^0.6.0
-  antinvestor_ui_audit: ^0.4.0
+  cupertino_icons: ^2.0.0
+  antinvestor_ui_core: ^0.10.0
+  antinvestor_ui_audit: ^0.6.0
   antinvestor_ui_identity:
     path: ../identity
   antinvestor_ui_limits:
@@ -26,8 +27,8 @@ dependencies:
     path: ../operations
   antinvestor_ui_savings:
     path: ../savings
-  antinvestor_ui_profile: ^0.3.0
-  antinvestor_ui_geolocation: ^0.3.0
+  antinvestor_ui_profile: ^0.6.0
+  antinvestor_ui_geolocation: ^0.5.0
   antinvestor_api_common: ^2.0.0
   # Direct constraint, not an override: GHSA jose <=0.3.5 accepts untrusted
   # JWK header keys during signature verification, fixed in 0.3.5+1. Stated
@@ -41,9 +42,9 @@ dependencies:
   fixnum: ^1.1.1
   image_picker: ^1.1.2
   flutter_riverpod: ^3.3.1
-  flutter_secure_storage: ^10.0.0
-  go_router: ^17.2.0
-  google_fonts: ^8.0.2
+  flutter_secure_storage: ^11.2.0
+  go_router: ^18.2.1
+  google_fonts: ^9.0.0
   http: ^1.6.0
   openid_client: ^0.4.10
   protobuf: ^6.1.0
@@ -52,6 +53,7 @@ dependencies:
   app_links: ^7.0.0
   riverpod_annotation: ^4.0.2
   url_launcher: ^6.3.2
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

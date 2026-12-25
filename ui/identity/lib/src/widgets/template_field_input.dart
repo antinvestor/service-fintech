@@ -1,7 +1,7 @@
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart'
     show FormFieldDefinition, FormFieldType;
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Field types captured as a typed value on the onboarding form. Photos,
 /// files, signatures and locations need an upload and are added on the

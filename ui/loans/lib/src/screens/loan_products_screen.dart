@@ -4,11 +4,13 @@ import 'package:antinvestor_api_loans/antinvestor_api_loans.dart';
 import 'package:antinvestor_ui_core/auth/tenancy_context.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
+
 import '../utils/money_compat.dart';
 import '../widgets/list_state_view.dart';
 import '../widgets/load_more_action.dart';
 import '../widgets/loan_state_badge.dart';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -93,9 +95,9 @@ class _LoanProductsScreenState extends ConsumerState<LoanProductsScreen> {
                     children: [
                       CircleAvatar(
                         radius: 14,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.primaryContainer,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .primaryContainer,
                         child: Icon(
                           Icons.inventory_2,
                           size: 14,
@@ -543,8 +545,7 @@ class _LoanProductFormDialogState extends ConsumerState<LoanProductFormDialog> {
                     ),
                     FormFieldCard(
                       label: 'Code',
-                      description:
-                          'Unique product identifier for reports and integrations',
+                      description: 'Unique product identifier for reports and integrations',
                       isRequired: true,
                       child: TextFormField(
                         controller: _codeCtrl,

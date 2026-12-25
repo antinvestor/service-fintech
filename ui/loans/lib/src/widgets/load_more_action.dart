@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The page size a loan list starts at, and the step it grows by.
 const kLoanListPageSize = 50;

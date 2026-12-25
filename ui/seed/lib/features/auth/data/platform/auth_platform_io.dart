@@ -257,9 +257,8 @@ class AuthPlatformIO implements AuthPlatform {
     }
     _initCompleter = Completer<void>();
     try {
-      _issuer = await Issuer.discover(
-        Uri.parse(issuerUrl),
-      ).timeout(const Duration(seconds: 15));
+      _issuer = await Issuer.discover(Uri.parse(issuerUrl))
+          .timeout(const Duration(seconds: 15));
       _client = Client(_issuer!, clientId);
       _initCompleter!.complete();
     } catch (e) {
