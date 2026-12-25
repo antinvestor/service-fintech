@@ -12,10 +12,10 @@ buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f425
 buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f4258aa44f.1/go.mod h1:NJBprXlxINvDgxO0f3ztRMb4W4ARCBHLeJWKDPeeojo=
 buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261219060037-83f4258aa44f.2 h1:FfOnwnhsiuF3JPhcIPFcYzANwbN9yI2QmM0BzX7wrik=
 buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261219060037-83f4258aa44f.2/go.mod h1:d3U9uqN4cLCCltUZBYf+NwimAklm4MwD4cUOpvvx+lc=
-buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261209163028-bb57da158e0a.1 h1:3H/sS8pff/UuK9kODaeSsb9rML7Hv8welD7/l1hcOgI=
-buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261209163028-bb57da158e0a.1/go.mod h1:2h5lj3B4bAXNIsO5/Nlf9a22a/41798ttfZLpYipJv4=
-buf.build/gen/go/antinvestor/funding/protocolbuffers/go v1.36.12-20261209163028-bb57da158e0a.2 h1:HW799RVUfU8xTjMzRScw+uIGU0EjXslvH7ErpJmpy5Y=
-buf.build/gen/go/antinvestor/funding/protocolbuffers/go v1.36.12-20261209163028-bb57da158e0a.2/go.mod h1:nQH7RYTWXlLBMTbCoYl2X937+R27bfTA43auPacTI9k=
+buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261219175625-7b0666afe440.1 h1:BU8iOdfWLH5keJODcMMj3ULISXUcoh0/mN76o7jbh24=
+buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261219175625-7b0666afe440.1/go.mod h1:OvbLEqEivxM3g5YI/CL/le+0LBnVyXTlcO7V4e74LGY=
+buf.build/gen/go/antinvestor/funding/protocolbuffers/go v1.36.12-20261219175625-7b0666afe440.2 h1:MLwrr4CxIJT+DWrCSzMCFaENBS73SQvE+wBiKXOU/2M=
+buf.build/gen/go/antinvestor/funding/protocolbuffers/go v1.36.12-20261219175625-7b0666afe440.2/go.mod h1:DM8L3LZya+mET7Rw0UwiFGEDdmLSFP24O1XjujTjmKk=
 buf.build/gen/go/antinvestor/identity/connectrpc/go/v2 v2.2.0-20261209163028-3509019e9af0.1 h1:SbIFcZ0Gsi8FUkQkhEHEyL8CmtLcbHMSkk44GUO/Qts=
 buf.build/gen/go/antinvestor/identity/connectrpc/go/v2 v2.2.0-20261209163028-3509019e9af0.1/go.mod h1:+CQuCIh1RYVS05jct6Zen8UK7Icmw4ULy9Z6PfFjV+M=
 buf.build/gen/go/antinvestor/identity/protocolbuffers/go v1.36.12-20261219175625-c2bffe21acc9.2 h1:rVuqZ/kMo05X8epnqndDpwmAufdh9+2gmemsosICwbQ=
