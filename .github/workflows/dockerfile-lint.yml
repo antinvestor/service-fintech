@@ -22,4 +22,4 @@ jobs:
   lint:
     permissions:
       contents: read
-    uses: antinvestor/common/.github/workflows/dockerfile-lint.yml@075d547835f80f596fbb8cb910f370874d0fa10a # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/dockerfile-lint.yml@main # antinvestor/common main
