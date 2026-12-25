@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The page size an identity list starts at, and the step it grows by. The
 /// server clamps a single page at 200, so growth happens through the cursor,

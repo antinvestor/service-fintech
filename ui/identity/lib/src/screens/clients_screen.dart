@@ -5,7 +5,7 @@ import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 import 'package:antinvestor_ui_core/widgets/state_badge.dart';
 import 'package:antinvestor_ui_core/responsive/breakpoints.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -160,9 +160,9 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                     children: [
                       CircleAvatar(
                         radius: 14,
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.primaryContainer,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .primaryContainer,
                         child: Icon(
                           Icons.person_outline,
                           size: 14,

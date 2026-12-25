@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import 'package:antinvestor_api_limits/antinvestor_api_limits.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../providers/ledger_providers.dart';
 import '../utils/enum_labels.dart';

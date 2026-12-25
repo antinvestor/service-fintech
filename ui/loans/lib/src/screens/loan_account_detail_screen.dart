@@ -1,8 +1,10 @@
 import 'package:antinvestor_api_loans/antinvestor_api_loans.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
+
 import '../utils/money_compat.dart';
+
 import 'package:antinvestor_ui_core/widgets/profile_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -1423,9 +1425,9 @@ class _RestructuringTab extends ConsumerWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Failed: $e'),
-                              backgroundColor: Theme.of(
-                                context,
-                              ).colorScheme.error,
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .error,
                             ),
                           );
                         }
@@ -1551,9 +1553,8 @@ class _RestructureCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _typeColor(
-                      restructure.restructureType,
-                    ).withAlpha(30),
+                    color: _typeColor(restructure.restructureType)
+                        .withAlpha(30),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(

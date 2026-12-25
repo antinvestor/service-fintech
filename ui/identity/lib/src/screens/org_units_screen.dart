@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -116,9 +116,9 @@ class _OrgUnitsScreenState extends ConsumerState<OrgUnitsScreen> {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
                     child: Icon(
                       orgUnit.type == OrgUnitType.ORG_UNIT_TYPE_BRANCH
                           ? Icons.store_outlined

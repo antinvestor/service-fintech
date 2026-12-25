@@ -3,7 +3,7 @@ import 'package:antinvestor_api_loans/antinvestor_api_loans.dart'
 import 'package:antinvestor_ui_core/api/stream_helpers.dart' show PagedResult;
 import 'package:antinvestor_ui_loans/antinvestor_ui_loans.dart'
     show loanAccountListProvider;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seed_ui/features/lending/lending_tab.dart';

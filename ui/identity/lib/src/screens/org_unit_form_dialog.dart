@@ -2,7 +2,7 @@ import 'package:antinvestor_api_identity/antinvestor_api_identity.dart'
     as common;
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/org_unit_providers.dart';
@@ -127,8 +127,7 @@ class _OrgUnitFormDialogState extends ConsumerState<OrgUnitFormDialog> {
                         ),
                       FormFieldCard(
                         label: 'Type',
-                        description:
-                            'Choose the hierarchy level this org unit represents.',
+                        description: 'Choose the hierarchy level this org unit represents.',
                         child: DropdownButtonFormField<OrgUnitType>(
                           initialValue: _selectedType,
                           items: editableOrgUnitTypes
@@ -147,8 +146,7 @@ class _OrgUnitFormDialogState extends ConsumerState<OrgUnitFormDialog> {
                       ),
                       FormFieldCard(
                         label: 'Parent Unit',
-                        description:
-                            'Optional. Leave empty to create a top-level org unit.',
+                        description: 'Optional. Leave empty to create a top-level org unit.',
                         child: parentUnitsAsync == null
                             ? const SizedBox.shrink()
                             : parentUnitsAsync.when(

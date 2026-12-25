@@ -1,5 +1,5 @@
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Asks the field agent for the code the borrower received, proving the
 /// borrower consents to being activated as a client. Pops with the code, or

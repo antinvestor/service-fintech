@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A list page for phone widths: the title, search, filters and actions on
 /// top, then one tappable tile per item. Wide screens use the admin table;

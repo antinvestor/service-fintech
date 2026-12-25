@@ -4,7 +4,7 @@ import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -117,9 +117,9 @@ class _WorkforceMembersScreenState
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
                     child: Icon(
                       Icons.badge_outlined,
                       size: 14,
@@ -416,9 +416,7 @@ class _MemberFormDialogState extends ConsumerState<_MemberFormDialog> {
                   ),
                 ),
                 Text(
-                  _isEditing
-                      ? 'Update the member details below.'
-                      : 'Register a new employee, contractor, or service account.',
+                  _isEditing ? 'Update the member details below.' : 'Register a new employee, contractor, or service account.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -441,8 +439,7 @@ class _MemberFormDialogState extends ConsumerState<_MemberFormDialog> {
                 const SizedBox(height: 8),
                 FormFieldCard(
                   label: 'Profile ID',
-                  description:
-                      'The platform profile identifier linking this member to their user account.',
+                  description: 'The platform profile identifier linking this member to their user account.',
                   isRequired: true,
                   child: TextFormField(
                     controller: _profileIdController,
@@ -510,8 +507,7 @@ class _MemberFormDialogState extends ConsumerState<_MemberFormDialog> {
                 ),
                 FormFieldCard(
                   label: 'Home Org Unit',
-                  description:
-                      'Optional. The org unit where this member is primarily based.',
+                  description: 'Optional. The org unit where this member is primarily based.',
                   child: orgUnitsAsync.when(
                     loading: () => const LinearProgressIndicator(),
                     error: (e, _) => Text('Failed to load: $e'),
@@ -552,8 +548,7 @@ class _MemberFormDialogState extends ConsumerState<_MemberFormDialog> {
                 ),
                 FormFieldCard(
                   label: 'Geographic ID',
-                  description:
-                      "Optional geographic area identifier for this member's territory.",
+                  description: "Optional geographic area identifier for this member's territory.",
                   child: TextFormField(
                     controller: _geoIdController,
                     decoration: const InputDecoration(

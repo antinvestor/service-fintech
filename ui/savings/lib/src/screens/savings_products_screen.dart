@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:antinvestor_api_savings/antinvestor_api_savings.dart'
     hide PageCursor, STATE;
 import 'package:antinvestor_ui_core/antinvestor_ui_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/savings_providers.dart';
@@ -85,9 +85,9 @@ class _SavingsProductsScreenState extends ConsumerState<SavingsProductsScreen> {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.secondaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .secondaryContainer,
                     child: Icon(
                       Icons.savings,
                       size: 14,
@@ -545,9 +545,8 @@ class _SavingsProductCreateDialogState
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed: $e')));
     }
   }
 
