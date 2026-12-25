@@ -9,63 +9,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
-  antinvestor_api_field:
-    dependency: "direct overridden"
-    description:
-      path: "../../sdk/dart/field"
-      relative: true
-    source: path
-    version: "0.4.1"
-  antinvestor_api_funding:
-    dependency: "direct overridden"
-    description:
-      path: "../../sdk/dart/funding"
-      relative: true
-    source: path
-    version: "0.5.4"
-  antinvestor_api_identity:
-    dependency: "direct overridden"
-    description:
-      path: "../../sdk/dart/identity"
-      relative: true
-    source: path
-    version: "0.8.3"
-  antinvestor_api_limits:
-    dependency: "direct overridden"
-    description:
-      path: "../../sdk/dart/limits"
-      relative: true
-    source: path
-    version: "0.3.1"
-  antinvestor_api_loans:
-    dependency: "direct overridden"
-    description:
-      path: "../../sdk/dart/loans"
-      relative: true
-    source: path
-    version: "0.6.6"
-  antinvestor_api_operations:
-    dependency: "direct overridden"
-    description:
-      path: "../../sdk/dart/operations"
-      relative: true
-    source: path
-    version: "0.4.9"
   antinvestor_api_savings:
     dependency: "direct main"
     description:
-      path: "../../sdk/dart/savings"
-      relative: true
-    source: path
-    version: "0.4.1"
+      name: antinvestor_api_savings
+      sha256: c54addd3dfc044b5e44cfddb90a4ea47c42ea555cea23d9beb29685f85c1e147
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.0"
   antinvestor_ui_core:
     dependency: "direct main"
     description:
       name: antinvestor_ui_core
-      sha256: "1abbcc3ee59a8432ff750e2736690cedec96f95478a726e270184d41dad0c90a"
+      sha256: "8c8deff02933120d1f1d65cce21a4e34e760dbc38fc04b6b564b17f71d724a53"
       url: "https://pub.dev"
     source: hosted
-    version: "0.10.0"
+    version: "0.10.1"
   args:
     dependency: transitive
     description:
