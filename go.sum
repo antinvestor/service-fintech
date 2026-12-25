@@ -10,8 +10,8 @@ buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261219175625-b4
 buf.build/gen/go/antinvestor/field/protocolbuffers/go v1.36.12-20261219175625-b42430f5c0f0.2/go.mod h1:mHyCh3PoR/QtjMUcNpglH+lsfJ0NsBVGA/A0dYsNfwM=
 buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f4258aa44f.1 h1:rKzfXLrRDbQmtMBH472gU4IayQxRD44N2gTvx3odq+Y=
 buf.build/gen/go/antinvestor/files/connectrpc/go/v2 v2.2.0-20261219060037-83f4258aa44f.1/go.mod h1:NJBprXlxINvDgxO0f3ztRMb4W4ARCBHLeJWKDPeeojo=
-buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261219060037-83f4258aa44f.2 h1:FfOnwnhsiuF3JPhcIPFcYzANwbN9yI2QmM0BzX7wrik=
-buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261219060037-83f4258aa44f.2/go.mod h1:d3U9uqN4cLCCltUZBYf+NwimAklm4MwD4cUOpvvx+lc=
+buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261221063035-ec5987225a6f.2 h1:9xM4MjTyd694zFcsGPZjHuK1ZtZWhUCoLtHxrVEcHyk=
+buf.build/gen/go/antinvestor/files/protocolbuffers/go v1.36.12-20261221063035-ec5987225a6f.2/go.mod h1:d3U9uqN4cLCCltUZBYf+NwimAklm4MwD4cUOpvvx+lc=
 buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261219175625-7b0666afe440.1 h1:BU8iOdfWLH5keJODcMMj3ULISXUcoh0/mN76o7jbh24=
 buf.build/gen/go/antinvestor/funding/connectrpc/go/v2 v2.2.0-20261219175625-7b0666afe440.1/go.mod h1:OvbLEqEivxM3g5YI/CL/le+0LBnVyXTlcO7V4e74LGY=
 buf.build/gen/go/antinvestor/funding/protocolbuffers/go v1.36.12-20261219175625-7b0666afe440.2 h1:MLwrr4CxIJT+DWrCSzMCFaENBS73SQvE+wBiKXOU/2M=
