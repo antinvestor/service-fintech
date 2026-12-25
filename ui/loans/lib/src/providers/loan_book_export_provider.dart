@@ -44,8 +44,9 @@ final fileSaverProvider = Provider<FileSaver>(
 /// Issues the export RPC. The generated client is an extension type over the
 /// transport and cannot be substituted, so the call is exposed as a function
 /// that tests override.
-typedef LoanBookExporter =
-    Future<PortfolioExportResponse> Function(PortfolioExportRequest request);
+typedef LoanBookExporter = Future<PortfolioExportResponse> Function(
+  PortfolioExportRequest request,
+);
 
 final loanBookExporterProvider = Provider<LoanBookExporter>((ref) {
   final client = ref.watch(loanManagementServiceClientProvider);

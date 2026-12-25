@@ -7,7 +7,7 @@ import 'package:antinvestor_ui_operations/antinvestor_ui_operations.dart'
     show OperationsRouteModule;
 import 'package:antinvestor_ui_savings/antinvestor_ui_savings.dart'
     show SavingsRouteModule;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single navigation item that can contain children (submenus).
 ///

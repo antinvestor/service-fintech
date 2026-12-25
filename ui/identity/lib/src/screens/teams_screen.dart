@@ -2,7 +2,7 @@ import 'package:antinvestor_api_identity/antinvestor_api_identity.dart';
 import 'package:antinvestor_ui_core/widgets/admin_entity_list_page.dart';
 import 'package:antinvestor_ui_core/widgets/error_helpers.dart';
 import 'package:antinvestor_ui_core/widgets/form_field_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -228,12 +228,11 @@ class _TeamInlineDetail extends StatelessWidget {
 
 /// Builds a section another product adds to a team's page, such as its
 /// commission. It is given the team and the ids of its active members.
-typedef TeamSectionBuilder =
-    Widget Function(
-      BuildContext context,
-      InternalTeamObject team,
-      List<String> activeMemberIds,
-    );
+typedef TeamSectionBuilder = Widget Function(
+  BuildContext context,
+  InternalTeamObject team,
+  List<String> activeMemberIds,
+);
 
 class TeamDetailScreen extends ConsumerWidget {
   const TeamDetailScreen({
@@ -631,9 +630,8 @@ class _TeamDetailContentState extends ConsumerState<_TeamDetailContent> {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed: $e')));
       }
     }
   }

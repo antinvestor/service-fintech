@@ -2,7 +2,7 @@ import 'package:antinvestor_api_common/antinvestor_api_common.dart' as common;
 import 'package:antinvestor_api_field/antinvestor_api_field.dart' as field;
 import 'package:antinvestor_api_identity/antinvestor_api_identity.dart'
     show DataVerificationStatus;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Converts the field package's STATE to the common package's STATE so the
 /// ui_core StateBadge can render a client.

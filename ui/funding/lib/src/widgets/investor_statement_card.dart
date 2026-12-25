@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:antinvestor_api_funding/antinvestor_api_funding.dart'
     hide PageCursor, STATE;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/funding_providers.dart';

@@ -125,3 +125,51 @@ ui-build-prod: ui-generate ## Build Flutter web (production — requires OIDC/AP
 		--dart-define=OIDC_ISSUER=$(OIDC_ISSUER_PROD) \
 		--dart-define=API_BASE_URL=$(API_BASE_URL_PROD)
 	@echo "Production build: $(UI_DIR)/build/web/"
+
+# Override the shared dev build: web/index.html's Content-Security-Policy only
+# allows scripts from this origin, so CanvasKit must ship with the app. Without
+# --no-web-resources-cdn the page stays blank.
+.PHONY: ui-build-dev
+ui-build-dev: ui-generate ## Build Flutter web (development)
+	cd $(UI_DIR) && "$(FLUTTER)" build web \
+		--profile \
+		--base-href="/" \
+		--no-web-resources-cdn \
+		$(_DART_DEFINES) \
+		--source-maps
+	@echo "Dev build: $(UI_DIR)/build/web/"
+
+# Cloudflare Worker deploy targets (cf-check, cf-deploy, cf-verify, cf-cutover).
+# The Worker serves the Flutter web build (ui/seed/build/web); see
+# antinvestor/common Makefile.cloudflare and its Pages-to-Workers runbook.
+CF_WORKER_NAME   := antinvestor
+CF_CONFIG        := ui/seed/wrangler.jsonc
+CF_ASSETS_DIR    := ui/seed/build/web
+CF_PAGES_PROJECT := antinvestor
+CF_MAKEFILE      := .tmp/Makefile.cloudflare
+ifeq (,$(wildcard $(CF_MAKEFILE)))
+  $(shell mkdir -p .tmp && curl -sSfL https://raw.githubusercontent.com/antinvestor/common/main/Makefile.cloudflare -o $(CF_MAKEFILE))
+endif
+-include $(CF_MAKEFILE)
+
+# Path overrides for the in-repo generated Dart SDKs (sdk/dart/*). The GitHub
+# workflow writes the same block in .github/actions/flutter-setup, but Workers
+# Builds runs only the build command, so `make ui-build*` must produce it too.
+# Without it `flutter pub get` resolves antinvestor_api_* against pub.dev, where
+# they are not published (ui/operations needs antinvestor_api_operations).
+.PHONY: ui-overrides
+ui-overrides: ## Write $(UI_DIR)/pubspec_overrides.yaml for the in-repo SDKs
+	@mkdir -p $(UI_DIR)
+	@{ echo "dependency_overrides:"; \
+		for spec in sdk/dart/*/pubspec.yaml; do \
+			dir=$$(dirname "$$spec"); \
+			name=$$(sed -n 's/^name:[[:space:]]*//p' "$$spec" | head -n1); \
+			rel=$$(realpath --relative-to="$(UI_DIR)" "$$dir"); \
+			echo "  $$name:"; \
+			echo "    path: $$rel"; \
+		done; } > $(UI_DIR)/pubspec_overrides.yaml
+	@cat $(UI_DIR)/pubspec_overrides.yaml
+
+# Additive prerequisite: keeps the shared ui-deps recipe, runs the override
+# generator first.
+ui-deps: ui-overrides
