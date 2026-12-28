@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: antinvestor/common/.github/workflows/go-test.yml@075d547835f80f596fbb8cb910f370874d0fa10a # antinvestor/common main
+    uses: antinvestor/common/.github/workflows/go-test.yml@f55c078cfe147fe9d09244c24678694a4f0d292e # antinvestor/common main
   go-lint:
     permissions:
       contents: read
