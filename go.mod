@@ -36,12 +36,12 @@ require (
 	github.com/antinvestor/common/audit v0.1.1
 	github.com/antinvestor/common/notification v0.2.1
 	github.com/antinvestor/common/v3 v3.2.0
-	github.com/antinvestor/service-trustage v0.6.12
+	github.com/antinvestor/service-trustage v0.6.13
 	github.com/cockroachdb/apd/v3 v3.2.3
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/hashicorp/golang-lru/v2 v2.0.7
 	github.com/jackc/pgx/v5 v5.14.0
-	github.com/pitabwire/frame/v3 v3.0.9
+	github.com/pitabwire/frame/v3 v3.0.10
 	github.com/pitabwire/util v0.9.1
 	github.com/pitabwire/util/decimalx v0.7.2
 	github.com/pitabwire/util/moneyx v0.9.0
@@ -84,7 +84,7 @@ require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/caarlos0/env/v11 v11.4.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
-	github.com/cenkalti/backoff/v7 v7.1.1 // indirect
+	github.com/cenkalti/backoff/v7 v7.1.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/coder/websocket v1.8.17 // indirect
 	github.com/containerd/errdefs v1.0.0 // indirect
