@@ -20,10 +20,10 @@ buf.build/gen/go/antinvestor/identity/connectrpc/go/v2 v2.2.0-20261219175625-c2b
 buf.build/gen/go/antinvestor/identity/connectrpc/go/v2 v2.2.0-20261219175625-c2bffe21acc9.1/go.mod h1:g82jo7eGyvy3gHczbL8BdKz34seO9OMWRciaobnwCMU=
 buf.build/gen/go/antinvestor/identity/protocolbuffers/go v1.36.12-20261219175625-c2bffe21acc9.2 h1:rVuqZ/kMo05X8epnqndDpwmAufdh9+2gmemsosICwbQ=
 buf.build/gen/go/antinvestor/identity/protocolbuffers/go v1.36.12-20261219175625-c2bffe21acc9.2/go.mod h1:3neC8jzEsAPXLY6Th8pSw0/MGq+V6vPqwXo/A0V1zhA=
-buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7ead35ae.1 h1:RiWTtG25GuZPzzrA/38BBFm/QNMC1VcXOtIDy7ApIeo=
-buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261218204837-081a7ead35ae.1/go.mod h1:5QycS1U+RmNRL96Ea/lpMTdmOLS7IR8QrlN+CucISe0=
-buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2 h1:d4ckrMBh/VvsdkAAAWT5138PJcIrO2Beb4v8Glb9+UQ=
-buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261218204837-081a7ead35ae.2/go.mod h1:AtDzQuuqH3pwkXTc35/bAZML2i0isVAxukE2k5N7gRI=
+buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261226141921-b0eb2f4eac1d.1 h1:3NLNoO1SdJdr574Arua2TFT1g0JAFb1Ve/Ej7TdSCTg=
+buf.build/gen/go/antinvestor/ledger/connectrpc/go/v2 v2.2.0-20261226141921-b0eb2f4eac1d.1/go.mod h1:+tehPp37Xz18EQTmbNFEBnj7lMEkbrLzSQkjnZoFEuY=
+buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261226141921-b0eb2f4eac1d.2 h1:/xuLAYE/ryE3JtpN7ipFWbAQ464byVGH0JQUsEVZybk=
+buf.build/gen/go/antinvestor/ledger/protocolbuffers/go v1.36.12-20261226141921-b0eb2f4eac1d.2/go.mod h1:AtDzQuuqH3pwkXTc35/bAZML2i0isVAxukE2k5N7gRI=
 buf.build/gen/go/antinvestor/limits/connectrpc/go/v2 v2.2.0-20261219175625-e86de36666e6.1 h1:AFiRaKe+NKnq+bdzeZJUP6uyK9j2TwunwBC2yJ4tmiw=
 buf.build/gen/go/antinvestor/limits/connectrpc/go/v2 v2.2.0-20261219175625-e86de36666e6.1/go.mod h1:T+g5VfGHOm6auc9IVVVBqSwQV916krZQtRfBn6e2hwE=
 buf.build/gen/go/antinvestor/limits/protocolbuffers/go v1.36.12-20261219175625-e86de36666e6.2 h1:4wMitf15xYMhAbE1z6Kur2PQ7cmKtA1E+42VtWleqtE=
