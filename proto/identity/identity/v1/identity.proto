@@ -101,6 +101,15 @@ enum OrgUnitType {
   ORG_UNIT_TYPE_OTHER = 6;
 }
 
+// BusinessRelationshipType defines the kind of relationship a person or
+// organization profile has with a business partition.
+enum BusinessRelationshipType {
+  BUSINESS_RELATIONSHIP_TYPE_UNSPECIFIED = 0;
+  BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE = 1; // Employee or contractor working in the business
+  BUSINESS_RELATIONSHIP_TYPE_CUSTOMER = 2; // Customer or client buying from the business
+  BUSINESS_RELATIONSHIP_TYPE_SUPPLIER = 3; // Supplier or vendor selling to the business
+}
+
 // DepartmentKind separates top-level functions from nested departments.
 enum DepartmentKind {
   DEPARTMENT_KIND_UNSPECIFIED = 0;
@@ -471,6 +480,40 @@ message AccessRoleAssignmentObject {
   ];
   common.v1.STATE state = 6;
   google.protobuf.Struct properties = 7;
+}
+
+// BusinessRelationshipObject represents a profile's relationship with a
+// business partition: employee, customer or supplier. Contacts and addresses
+// stay on service-profile; this record owns the business relationship, its
+// type and business-defined roles. Partition scope is taken from the verified
+// caller's claims and is returned read-only.
+message BusinessRelationshipObject {
+  string id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.min_len = 3,
+    (buf.validate.field).string.max_len = 40,
+    (buf.validate.field).string.pattern = "[0-9a-z_-]{3,40}"
+  ];
+  string profile_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 40
+  ]; // Linked service-profile ID, when a platform profile exists
+  string name = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 255
+  ]; // Display label / fallback name when the relationship has no profile
+  BusinessRelationshipType type = 4; // Employee, customer or supplier
+  repeated string roles = 5 [
+    (buf.validate.field).repeated.max_items = 32,
+    (buf.validate.field).repeated.items.string.min_len = 1,
+    (buf.validate.field).repeated.items.string.max_len = 64
+  ]; // Business-defined role keys (for example employee roles)
+  common.v1.STATE state = 6;
+  google.protobuf.Struct properties = 7;
+  string partition_id = 8 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 40
+  ]; // Partition (business or branch) this relationship belongs to (output)
 }
 
 // -----------------------------------------------------
@@ -886,6 +929,46 @@ message AccessRoleAssignmentSearchRequest {
 
 message AccessRoleAssignmentSearchResponse {
   repeated AccessRoleAssignmentObject data = 1;
+}
+
+// Business relationship messages
+message BusinessRelationshipSaveRequest {
+  BusinessRelationshipObject data = 1 [(buf.validate.field).required = true];
+}
+
+message BusinessRelationshipSaveResponse {
+  BusinessRelationshipObject data = 1;
+}
+
+message BusinessRelationshipGetRequest {
+  string id = 1 [
+    (buf.validate.field).string.min_len = 3,
+    (buf.validate.field).string.max_len = 40,
+    (buf.validate.field).string.pattern = "[0-9a-z_-]{3,40}"
+  ];
+}
+
+message BusinessRelationshipGetResponse {
+  BusinessRelationshipObject data = 1;
+}
+
+message BusinessRelationshipSearchRequest {
+  string query = 1;
+  string profile_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 40
+  ];
+  BusinessRelationshipType type = 3;
+  repeated common.v1.STATE states = 4 [(buf.validate.field).repeated.max_items = 8];
+  common.v1.PageCursor cursor = 5 [(buf.validate.field).cel = {
+    id: "cursor.limit_max"
+    message: "cursor.limit must be at most 200"
+    expression: "this.limit <= 200"
+  }];
+}
+
+message BusinessRelationshipSearchResponse {
+  repeated BusinessRelationshipObject data = 1;
 }
 
 // -----------------------------------------------------
@@ -1645,6 +1728,8 @@ service IdentityService {
       "team_membership_manage",
       "access_role_assignment_view",
       "access_role_assignment_manage",
+      "business_relationship_view",
+      "business_relationship_manage",
       "investor_view",
       "investor_manage",
       "client_group_view",
@@ -1687,6 +1772,8 @@ service IdentityService {
           "team_membership_manage",
           "access_role_assignment_view",
           "access_role_assignment_manage",
+          "business_relationship_view",
+          "business_relationship_manage",
           "investor_view",
           "investor_manage",
           "client_group_view",
@@ -1725,6 +1812,8 @@ service IdentityService {
           "team_membership_manage",
           "access_role_assignment_view",
           "access_role_assignment_manage",
+          "business_relationship_view",
+          "business_relationship_manage",
           "investor_view",
           "investor_manage",
           "client_group_view",
@@ -1763,6 +1852,8 @@ service IdentityService {
           "team_membership_manage",
           "access_role_assignment_view",
           "access_role_assignment_manage",
+          "business_relationship_view",
+          "business_relationship_manage",
           "investor_view",
           "client_group_view",
           "client_group_manage",
@@ -1790,6 +1881,7 @@ service IdentityService {
           "team_view",
           "team_membership_view",
           "access_role_assignment_view",
+          "business_relationship_view",
           "investor_view",
           "client_group_view",
           "membership_view",
@@ -1811,6 +1903,7 @@ service IdentityService {
           "team_view",
           "team_membership_view",
           "access_role_assignment_view",
+          "business_relationship_view",
           "investor_view",
           "client_group_view",
           "membership_view",
@@ -1842,6 +1935,8 @@ service IdentityService {
           "team_membership_manage",
           "access_role_assignment_view",
           "access_role_assignment_manage",
+          "business_relationship_view",
+          "business_relationship_manage",
           "investor_view",
           "investor_manage",
           "client_group_view",
@@ -2081,6 +2176,30 @@ service IdentityService {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (common.v1.method_permissions) = {
       permissions: ["access_role_assignment_view"]
+    };
+  }
+
+  // BusinessRelationshipSave creates or updates an employee, customer or
+  // supplier relationship for the caller's business partition.
+  rpc BusinessRelationshipSave(BusinessRelationshipSaveRequest) returns (BusinessRelationshipSaveResponse) {
+    option (common.v1.method_permissions) = {
+      permissions: ["business_relationship_manage"]
+    };
+  }
+
+  // BusinessRelationshipGet retrieves a business relationship by ID.
+  rpc BusinessRelationshipGet(BusinessRelationshipGetRequest) returns (BusinessRelationshipGetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (common.v1.method_permissions) = {
+      permissions: ["business_relationship_view"]
+    };
+  }
+
+  // BusinessRelationshipSearch searches relationships in the caller's partition.
+  rpc BusinessRelationshipSearch(BusinessRelationshipSearchRequest) returns (stream BusinessRelationshipSearchResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (common.v1.method_permissions) = {
+      permissions: ["business_relationship_view"]
     };
   }
 
