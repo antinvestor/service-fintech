@@ -570,7 +570,6 @@ func (s *authorizationSuite) newEnv() *authorizationEnv {
 		identityevents.NewClientDataEntrySave(ctx, entryRepo),
 		identityevents.NewClientDataEntryHistorySave(ctx, historyRepo),
 		identityevents.NewFormTemplateSave(ctx, formTemplateRepo),
-		identityevents.NewBusinessRelationshipSave(ctx, businessRelationshipRepo),
 	)
 
 	return &authorizationEnv{
@@ -604,7 +603,7 @@ func (s *authorizationSuite) newEnv() *authorizationEnv {
 			WithClientGuard(clientRepo, workforceRepo, teamMembershipRepo, nil)),
 		formTemplateBusiness: NewFormTemplateBusiness(ctx, evtsMan, formTemplateRepo),
 		businessRelationshipBusiness: NewBusinessRelationshipBusiness(
-			ctx, evtsMan, businessRelationshipRepo,
+			ctx, businessRelationshipRepo,
 		),
 	}
 }

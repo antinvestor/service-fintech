@@ -21,13 +21,12 @@ import (
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	identityv1 "buf.build/gen/go/antinvestor/identity/protocolbuffers/go/identity/v1"
 	"github.com/pitabwire/frame/v3/data"
-	fevents "github.com/pitabwire/frame/v3/events"
 	"github.com/pitabwire/util"
 
-	"github.com/antinvestor/service-fintech/apps/identity/service/events"
 	"github.com/antinvestor/service-fintech/apps/identity/service/models"
 	"github.com/antinvestor/service-fintech/apps/identity/service/repository"
 	"github.com/antinvestor/service-fintech/pkg/apperrors"
+	"github.com/antinvestor/service-fintech/pkg/upsert"
 )
 
 const (
@@ -50,16 +49,14 @@ type BusinessRelationshipBusiness interface {
 }
 
 type businessRelationshipBusiness struct {
-	eventsMan fevents.Manager
-	repo      repository.BusinessRelationshipRepository
+	repo repository.BusinessRelationshipRepository
 }
 
 func NewBusinessRelationshipBusiness(
 	_ context.Context,
-	eventsMan fevents.Manager,
 	repo repository.BusinessRelationshipRepository,
 ) BusinessRelationshipBusiness {
-	return &businessRelationshipBusiness{eventsMan: eventsMan, repo: repo}
+	return &businessRelationshipBusiness{repo: repo}
 }
 
 func validateBusinessRelationship(obj *identityv1.BusinessRelationshipObject) error {
@@ -110,8 +107,9 @@ func (b *businessRelationshipBusiness) Save(
 	if rel.State == 0 {
 		rel.State = int32(commonv1.STATE_CREATED.Number())
 	}
-	if err := b.eventsMan.Emit(ctx, events.BusinessRelationshipSaveEvent, rel); err != nil {
-		util.Log(ctx).WithError(err).Error("could not emit business relationship save event")
+	if err := upsert.ByID(ctx, b.repo, rel); err != nil {
+		util.Log(ctx).WithError(err).WithField("relationship_id", rel.GetID()).
+			Error("could not save business relationship")
 		return nil, err
 	}
 	return rel.ToAPI(), nil

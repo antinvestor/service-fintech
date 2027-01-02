@@ -296,7 +296,7 @@ func setupServiceOptions( //nolint:funlen // sequential service wiring
 		business.WithWorkforceNotifier(notifiers.workforce),
 	)
 	businessRelationshipBusiness := business.NewBusinessRelationshipBusiness(
-		ctx, evtsMan, businessRelationshipRepo,
+		ctx, businessRelationshipRepo,
 	)
 	groupBusiness := business.NewClientGroupBusiness(ctx, evtsMan, workforceMemberRepo, orgUnitRepo, groupRepo)
 	membershipBusiness := business.NewMembershipBusiness(ctx, evtsMan, groupRepo, membershipRepo)
@@ -354,7 +354,6 @@ func setupServiceOptions( //nolint:funlen // sequential service wiring
 			identityevents.NewInternalTeamSave(ctx, internalTeamRepo),
 			identityevents.NewTeamMembershipSave(ctx, teamMembershipRepo),
 			identityevents.NewAccessRoleAssignmentSave(ctx, accessRoleAssignmentRepo),
-			identityevents.NewBusinessRelationshipSave(ctx, businessRelationshipRepo),
 			identityevents.NewFormTemplateSave(ctx, formTemplateRepo),
 			identityevents.NewFormSubmissionSave(ctx, formSubmissionRepo),
 			identityevents.NewClientRelationshipSave(ctx, clientRelationshipRepo),
