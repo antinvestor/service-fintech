@@ -31,6 +31,7 @@ import "common/v1/money.proto";
 import "common/v1/permissions.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/antinvestor/apis/go/identity/v1;identityv1";
 option java_multiple_files = true;
@@ -496,8 +497,10 @@ message BusinessRelationshipObject {
   ];
   string profile_id = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (buf.validate.field).string.max_len = 40
-  ]; // Linked service-profile ID, when a platform profile exists
+    (buf.validate.field).string.min_len = 3,
+    (buf.validate.field).string.max_len = 40,
+    (buf.validate.field).string.pattern = "[0-9a-z_-]{3,40}"
+  ]; // Linked service-profile ID (person or institution), when one exists
   string name = 3 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).string.max_len = 255
@@ -507,13 +510,15 @@ message BusinessRelationshipObject {
     (buf.validate.field).repeated.max_items = 32,
     (buf.validate.field).repeated.items.string.min_len = 1,
     (buf.validate.field).repeated.items.string.max_len = 64
-  ]; // Business-defined role keys (for example employee roles)
-  common.v1.STATE state = 6;
-  google.protobuf.Struct properties = 7;
+  ]; // Business-defined role keys (e.g. employee roles, customer segments, supplier categories)
+  common.v1.STATE state = 6; // ACTIVE by default on create; DELETED relationships are hidden from Get/Search
+  google.protobuf.Struct properties = 7; // Extensible metadata owned by this relationship; product-specific terms belong to the product
   string partition_id = 8 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).string.max_len = 40
   ]; // Partition (business or branch) this relationship belongs to (output)
+  google.protobuf.Timestamp created_at = 9; // Server creation timestamp (output)
+  google.protobuf.Timestamp updated_at = 10; // Server last-modified timestamp (output)
 }
 
 // -----------------------------------------------------
@@ -958,18 +963,30 @@ message BusinessRelationshipSearchRequest {
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).string.max_len = 40
   ];
-  BusinessRelationshipType type = 3;
+  BusinessRelationshipType type = 3; // Filter by one relationship type
   repeated common.v1.STATE states = 4 [(buf.validate.field).repeated.max_items = 8];
   common.v1.PageCursor cursor = 5 [(buf.validate.field).cel = {
     id: "cursor.limit_max"
     message: "cursor.limit must be at most 200"
     expression: "this.limit <= 200"
   }];
+  repeated BusinessRelationshipType types = 6 [(buf.validate.field).repeated.max_items = 4]; // Filter by any of several relationship types (merged with type)
+  bool include_deleted = 7; // Include DELETED relationships (hidden by default)
 }
 
 message BusinessRelationshipSearchResponse {
   repeated BusinessRelationshipObject data = 1;
 }
+
+message BusinessRelationshipDeleteRequest {
+  string id = 1 [
+    (buf.validate.field).string.min_len = 3,
+    (buf.validate.field).string.max_len = 40,
+    (buf.validate.field).string.pattern = "[0-9a-z_-]{3,40}"
+  ];
+}
+
+message BusinessRelationshipDeleteResponse {}
 
 // -----------------------------------------------------
 // ClientGroup Messages
@@ -2200,6 +2217,14 @@ service IdentityService {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (common.v1.method_permissions) = {
       permissions: ["business_relationship_view"]
+    };
+  }
+
+  // BusinessRelationshipDelete soft-deletes a relationship (marks it DELETED;
+  // idempotent when already deleted).
+  rpc BusinessRelationshipDelete(BusinessRelationshipDeleteRequest) returns (BusinessRelationshipDeleteResponse) {
+    option (common.v1.method_permissions) = {
+      permissions: ["business_relationship_manage"]
     };
   }
 
