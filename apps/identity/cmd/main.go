@@ -233,6 +233,7 @@ func setupServiceOptions( //nolint:funlen // sequential service wiring
 	internalTeamRepo := repository.NewInternalTeamRepository(ctx, dbPool, workMan)
 	teamMembershipRepo := repository.NewTeamMembershipRepository(ctx, dbPool, workMan)
 	accessRoleAssignmentRepo := repository.NewAccessRoleAssignmentRepository(ctx, dbPool, workMan)
+	businessRelationshipRepo := repository.NewBusinessRelationshipRepository(ctx, dbPool, workMan)
 	clientDataEntryRepo := repository.NewClientDataEntryRepository(ctx, dbPool, workMan)
 	clientDataHistoryRepo := repository.NewClientDataEntryHistoryRepository(ctx, dbPool, workMan)
 	formTemplateRepo := repository.NewFormTemplateRepository(ctx, dbPool, workMan)
@@ -294,6 +295,9 @@ func setupServiceOptions( //nolint:funlen // sequential service wiring
 		partitionCli,
 		business.WithWorkforceNotifier(notifiers.workforce),
 	)
+	businessRelationshipBusiness := business.NewBusinessRelationshipBusiness(
+		ctx, evtsMan, businessRelationshipRepo,
+	)
 	groupBusiness := business.NewClientGroupBusiness(ctx, evtsMan, workforceMemberRepo, orgUnitRepo, groupRepo)
 	membershipBusiness := business.NewMembershipBusiness(ctx, evtsMan, groupRepo, membershipRepo)
 	investorBusiness := business.NewInvestorBusiness(ctx, evtsMan, investorRepo)
@@ -321,8 +325,8 @@ func setupServiceOptions( //nolint:funlen // sequential service wiring
 
 	connectHandler := setupConnectServer(
 		ctx, sm, dbPool,
-		organizationBusiness, orgUnitBusiness, workforceBusiness, agentBusiness, clientBusiness,
-		groupBusiness, membershipBusiness, investorBusiness,
+		organizationBusiness, orgUnitBusiness, workforceBusiness, businessRelationshipBusiness,
+		agentBusiness, clientBusiness, groupBusiness, membershipBusiness, investorBusiness,
 		loginClientBusiness, clientDataBusiness,
 		formTemplateBusiness, formSubmissionBusiness,
 		clientRelationshipBusiness,
@@ -350,6 +354,7 @@ func setupServiceOptions( //nolint:funlen // sequential service wiring
 			identityevents.NewInternalTeamSave(ctx, internalTeamRepo),
 			identityevents.NewTeamMembershipSave(ctx, teamMembershipRepo),
 			identityevents.NewAccessRoleAssignmentSave(ctx, accessRoleAssignmentRepo),
+			identityevents.NewBusinessRelationshipSave(ctx, businessRelationshipRepo),
 			identityevents.NewFormTemplateSave(ctx, formTemplateRepo),
 			identityevents.NewFormSubmissionSave(ctx, formSubmissionRepo),
 			identityevents.NewClientRelationshipSave(ctx, clientRelationshipRepo),
@@ -430,6 +435,7 @@ func setupConnectServer(
 	organizationBusiness business.OrganizationBusiness,
 	orgUnitBusiness business.OrgUnitBusiness,
 	workforceBusiness business.WorkforceBusiness,
+	businessRelationshipBusiness business.BusinessRelationshipBusiness,
 	agentBusiness business.AgentBusiness,
 	clientBusiness business.ClientBusiness,
 	groupBusiness business.ClientGroupBusiness,
@@ -448,6 +454,7 @@ func setupConnectServer(
 		organizationBusiness,
 		orgUnitBusiness,
 		workforceBusiness,
+		businessRelationshipBusiness,
 		groupBusiness,
 		membershipBusiness,
 		investorBusiness,

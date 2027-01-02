@@ -114,6 +114,7 @@ func (s *migrateSuite) TestModelsGiveSearchableColumnsThatSearchQueriesMatch() {
 		&models.InternalTeam{},
 		&models.TeamMembership{},
 		&models.AccessRoleAssignment{},
+		&models.BusinessRelationship{},
 		&models.ClientDataEntry{},
 		&models.ClientDataEntryHistory{},
 		&models.FormTemplate{},

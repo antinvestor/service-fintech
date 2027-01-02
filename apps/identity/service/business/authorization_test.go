@@ -69,11 +69,12 @@ type authorizationEnv struct {
 
 	eventsMan fevents.Manager
 
-	orgBusiness          OrganizationBusiness
-	workforceBusiness    WorkforceBusiness
-	groupBusiness        ClientGroupBusiness
-	clientDataBusiness   ClientDataBusiness
-	formTemplateBusiness FormTemplateBusiness
+	orgBusiness                  OrganizationBusiness
+	workforceBusiness            WorkforceBusiness
+	groupBusiness                ClientGroupBusiness
+	clientDataBusiness           ClientDataBusiness
+	formTemplateBusiness         FormTemplateBusiness
+	businessRelationshipBusiness BusinessRelationshipBusiness
 }
 
 func TestAuthorizationSuite(t *testing.T) {
@@ -531,6 +532,7 @@ func (s *authorizationSuite) newEnv() *authorizationEnv {
 		&models.ClientDataEntryHistory{},
 		&models.FormTemplate{},
 		&models.Client{},
+		&models.BusinessRelationship{},
 	}
 
 	superDB := dbPool.DB(ctx, false)
@@ -557,6 +559,7 @@ func (s *authorizationSuite) newEnv() *authorizationEnv {
 	historyRepo := repository.NewClientDataEntryHistoryRepository(ctx, dbPool, workMan)
 	formTemplateRepo := repository.NewFormTemplateRepository(ctx, dbPool, workMan)
 	clientRepo := repository.NewClientRepository(ctx, dbPool, workMan)
+	businessRelationshipRepo := repository.NewBusinessRelationshipRepository(ctx, dbPool, workMan)
 
 	evtsMan := newImmediateEventsManager(
 		identityevents.NewOrganizationSave(ctx, organizationRepo, nil),
@@ -567,6 +570,7 @@ func (s *authorizationSuite) newEnv() *authorizationEnv {
 		identityevents.NewClientDataEntrySave(ctx, entryRepo),
 		identityevents.NewClientDataEntryHistorySave(ctx, historyRepo),
 		identityevents.NewFormTemplateSave(ctx, formTemplateRepo),
+		identityevents.NewBusinessRelationshipSave(ctx, businessRelationshipRepo),
 	)
 
 	return &authorizationEnv{
@@ -599,6 +603,9 @@ func (s *authorizationSuite) newEnv() *authorizationEnv {
 		clientDataBusiness: NewClientDataBusiness(ctx, evtsMan, entryRepo, historyRepo,
 			WithClientGuard(clientRepo, workforceRepo, teamMembershipRepo, nil)),
 		formTemplateBusiness: NewFormTemplateBusiness(ctx, evtsMan, formTemplateRepo),
+		businessRelationshipBusiness: NewBusinessRelationshipBusiness(
+			ctx, evtsMan, businessRelationshipRepo,
+		),
 	}
 }
 
@@ -702,4 +709,63 @@ func (e *authorizationEnv) submitClientData(clientID, fieldKey, value string) *m
 		e.t.Fatalf("save client data entry: %v", err)
 	}
 	return entry
+}
+
+// --- Business relationships ------------------------------------------------
+
+func (s *authorizationSuite) TestBusinessRelationshipSaveUpdateAndSearch() {
+	env := s.newEnv()
+
+	created, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		ProfileId:   "profile-customer-1",
+		Name:        "Amina",
+		Type:        identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+		Roles:       []string{"Retail"},
+		PartitionId: testForeignPart,
+	})
+	s.Require().NoError(err)
+	s.Equal(testPartitionID, created.GetPartitionId(), "partition comes from claims, not the payload")
+	s.Equal(identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER, created.GetType())
+
+	updated, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Id:        created.GetId(),
+		ProfileId: "profile-customer-1",
+		Name:      "Amina Kato",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE,
+		Roles:     []string{"Sales", "sales", "cashier"},
+	})
+	s.Require().NoError(err)
+	s.Equal("Amina Kato", updated.GetName())
+	s.Equal([]string{"sales", "cashier"}, updated.GetRoles())
+	s.Equal(identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE, updated.GetType())
+
+	got, err := env.businessRelationshipBusiness.Get(env.ctx, created.GetId())
+	s.Require().NoError(err)
+	s.Equal("Amina Kato", got.GetName())
+
+	var found []*identityv1.BusinessRelationshipObject
+	err = env.businessRelationshipBusiness.Search(env.ctx, &identityv1.BusinessRelationshipSearchRequest{
+		ProfileId: "profile-customer-1",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE,
+	}, func(_ context.Context, batch []*identityv1.BusinessRelationshipObject) error {
+		found = append(found, batch...)
+		return nil
+	})
+	s.Require().NoError(err)
+	s.Require().Len(found, 1)
+	s.Equal(created.GetId(), found[0].GetId())
+}
+
+func (s *authorizationSuite) TestBusinessRelationshipRejectsInvalidTypeAndEmptySubject() {
+	env := s.newEnv()
+
+	_, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Name: "Amina",
+	})
+	s.Require().Error(err)
+
+	_, err = env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+	})
+	s.Require().Error(err)
 }

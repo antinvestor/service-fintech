@@ -44,15 +44,16 @@ const (
 // IdentityServer implements the IdentityService RPC handler.
 // Tenant-level permission checks are handled by the FunctionAccessInterceptor.
 type IdentityServer struct {
-	organizationBusiness   business.OrganizationBusiness
-	orgUnitBusiness        business.OrgUnitBusiness
-	workforceBusiness      business.WorkforceBusiness
-	clientGroupBusiness    business.ClientGroupBusiness
-	membershipBusiness     business.MembershipBusiness
-	investorBusiness       business.InvestorBusiness
-	clientDataBusiness     business.ClientDataBusiness
-	formTemplateBusiness   business.FormTemplateBusiness
-	formSubmissionBusiness business.FormSubmissionBusiness
+	organizationBusiness         business.OrganizationBusiness
+	orgUnitBusiness              business.OrgUnitBusiness
+	workforceBusiness            business.WorkforceBusiness
+	businessRelationshipBusiness business.BusinessRelationshipBusiness
+	clientGroupBusiness          business.ClientGroupBusiness
+	membershipBusiness           business.MembershipBusiness
+	investorBusiness             business.InvestorBusiness
+	clientDataBusiness           business.ClientDataBusiness
+	formTemplateBusiness         business.FormTemplateBusiness
+	formSubmissionBusiness       business.FormSubmissionBusiness
 
 	identityv1connect.UnimplementedIdentityServiceHandler
 }
@@ -61,6 +62,7 @@ func NewIdentityServer(
 	organizationBusiness business.OrganizationBusiness,
 	orgUnitBusiness business.OrgUnitBusiness,
 	workforceBusiness business.WorkforceBusiness,
+	businessRelationshipBusiness business.BusinessRelationshipBusiness,
 	clientGroupBusiness business.ClientGroupBusiness,
 	membershipBusiness business.MembershipBusiness,
 	investorBusiness business.InvestorBusiness,
@@ -69,15 +71,16 @@ func NewIdentityServer(
 	formSubmissionBusiness business.FormSubmissionBusiness,
 ) identityv1connect.IdentityServiceHandler {
 	return &IdentityServer{
-		organizationBusiness:   organizationBusiness,
-		orgUnitBusiness:        orgUnitBusiness,
-		workforceBusiness:      workforceBusiness,
-		clientGroupBusiness:    clientGroupBusiness,
-		membershipBusiness:     membershipBusiness,
-		investorBusiness:       investorBusiness,
-		clientDataBusiness:     clientDataBusiness,
-		formTemplateBusiness:   formTemplateBusiness,
-		formSubmissionBusiness: formSubmissionBusiness,
+		organizationBusiness:         organizationBusiness,
+		orgUnitBusiness:              orgUnitBusiness,
+		workforceBusiness:            workforceBusiness,
+		businessRelationshipBusiness: businessRelationshipBusiness,
+		clientGroupBusiness:          clientGroupBusiness,
+		membershipBusiness:           membershipBusiness,
+		investorBusiness:             investorBusiness,
+		clientDataBusiness:           clientDataBusiness,
+		formTemplateBusiness:         formTemplateBusiness,
+		formSubmissionBusiness:       formSubmissionBusiness,
 	}
 }
 
@@ -501,6 +504,48 @@ func (s *IdentityServer) AccessRoleAssignmentSearch(
 	err := s.workforceBusiness.AccessRoleAssignmentSearch(ctx, req,
 		func(_ context.Context, batch []*identityv1.AccessRoleAssignmentObject) error {
 			return stream.Send(&identityv1.AccessRoleAssignmentSearchResponse{Data: batch})
+		})
+	if err != nil {
+		return apperrors.CleanErr(err)
+	}
+	return nil
+}
+
+// --- BusinessRelationship RPCs ---
+
+func (s *IdentityServer) BusinessRelationshipSave(
+	ctx context.Context,
+	req *identityv1.BusinessRelationshipSaveRequest,
+) (*identityv1.BusinessRelationshipSaveResponse, error) {
+	result, err := s.businessRelationshipBusiness.Save(ctx, req.GetData())
+	if err != nil {
+		return nil, apperrors.CleanErr(err)
+	}
+	audit.WithResource(ctx, audit.ResourceRelationship, result.GetId())
+	audit.WithAction(ctx, audit.ActionSave)
+	audit.WithDetail(ctx, "profile_id", result.GetProfileId())
+	return &identityv1.BusinessRelationshipSaveResponse{Data: result}, nil
+}
+
+func (s *IdentityServer) BusinessRelationshipGet(
+	ctx context.Context,
+	req *identityv1.BusinessRelationshipGetRequest,
+) (*identityv1.BusinessRelationshipGetResponse, error) {
+	result, err := s.businessRelationshipBusiness.Get(ctx, req.GetId())
+	if err != nil {
+		return nil, apperrors.CleanErr(err)
+	}
+	return &identityv1.BusinessRelationshipGetResponse{Data: result}, nil
+}
+
+func (s *IdentityServer) BusinessRelationshipSearch(
+	ctx context.Context,
+	req *identityv1.BusinessRelationshipSearchRequest,
+	stream identityv1connect.IdentityServiceBusinessRelationshipSearchServerStream,
+) error {
+	err := s.businessRelationshipBusiness.Search(ctx, req,
+		func(_ context.Context, batch []*identityv1.BusinessRelationshipObject) error {
+			return stream.Send(&identityv1.BusinessRelationshipSearchResponse{Data: batch})
 		})
 	if err != nil {
 		return apperrors.CleanErr(err)
