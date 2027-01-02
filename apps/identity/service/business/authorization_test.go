@@ -16,7 +16,10 @@ package business
 
 import (
 	"context"
+	"strings"
 	"testing"
+
+	"google.golang.org/protobuf/types/known/structpb"
 
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	identityv1 "buf.build/gen/go/antinvestor/identity/protocolbuffers/go/identity/v1"
@@ -710,61 +713,304 @@ func (e *authorizationEnv) submitClientData(clientID, fieldKey, value string) *m
 	return entry
 }
 
-// --- Business relationships ------------------------------------------------
+// --- Business relationships (customer, supplier, employee) ---------------
 
-func (s *authorizationSuite) TestBusinessRelationshipSaveUpdateAndSearch() {
+func (s *authorizationSuite) searchRelationships(
+	ctx context.Context,
+	env *authorizationEnv,
+	req *identityv1.BusinessRelationshipSearchRequest,
+) []*identityv1.BusinessRelationshipObject {
+	s.T().Helper()
+	var found []*identityv1.BusinessRelationshipObject
+	err := env.businessRelationshipBusiness.Search(ctx, req,
+		func(_ context.Context, batch []*identityv1.BusinessRelationshipObject) error {
+			found = append(found, batch...)
+			return nil
+		})
+	s.Require().NoError(err)
+	return found
+}
+
+func (s *authorizationSuite) TestBusinessRelationshipCustomerAndSupplierLifecycle() {
 	env := s.newEnv()
 
-	created, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+	customerProps, err := structpb.NewStruct(map[string]any{"segment": "retail", "credit_days": 14})
+	s.Require().NoError(err)
+	customer, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
 		ProfileId:   "profile-customer-1",
 		Name:        "Amina",
 		Type:        identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
-		Roles:       []string{"Retail"},
+		Roles:       []string{"Retail", "retail", "wholesale"},
+		Properties:  customerProps,
 		PartitionId: testForeignPart,
 	})
 	s.Require().NoError(err)
-	s.Equal(testPartitionID, created.GetPartitionId(), "partition comes from claims, not the payload")
-	s.Equal(identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER, created.GetType())
+	s.Equal(testPartitionID, customer.GetPartitionId(), "partition comes from claims, not the payload")
+	s.Equal(identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER, customer.GetType())
+	s.Equal(commonv1.STATE_ACTIVE, customer.GetState(), "new relationships are active")
+	s.Equal([]string{"retail", "wholesale"}, customer.GetRoles())
+	s.Equal("retail", customer.GetProperties().AsMap()["segment"])
+	s.NotNil(customer.GetCreatedAt())
+	s.NotNil(customer.GetUpdatedAt())
 
+	// The same profile can also be a supplier in the same partition.
+	supplier, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		ProfileId: "profile-customer-1",
+		Name:      "Amina Supplies",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+		Roles:     []string{"Packaging"},
+	})
+	s.Require().NoError(err)
+	s.NotEqual(customer.GetId(), supplier.GetId())
+	s.Equal([]string{"packaging"}, supplier.GetRoles())
+
+	// A contactless customer/supplier is supported (later linked to a profile).
+	contactlessSupplier, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Name: "Walk-in Vendor",
+		Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+	})
+	s.Require().NoError(err)
+	s.Empty(contactlessSupplier.GetProfileId())
+	s.Empty(contactlessSupplier.GetRoles())
+
+	// Updating the customer keeps its type/profile/state and normalises roles.
 	updated, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
-		Id:        created.GetId(),
+		Id:        customer.GetId(),
 		ProfileId: "profile-customer-1",
 		Name:      "Amina Kato",
-		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE,
-		Roles:     []string{"Sales", "sales", "cashier"},
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+		Roles:     []string{"VIP", "vip", "wholesale"},
 	})
 	s.Require().NoError(err)
 	s.Equal("Amina Kato", updated.GetName())
-	s.Equal([]string{"sales", "cashier"}, updated.GetRoles())
-	s.Equal(identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE, updated.GetType())
+	s.Equal([]string{"vip", "wholesale"}, updated.GetRoles())
+	s.Equal(commonv1.STATE_ACTIVE, updated.GetState())
 
-	got, err := env.businessRelationshipBusiness.Get(env.ctx, created.GetId())
+	// Get returns the stored relationship; partition is output only.
+	got, err := env.businessRelationshipBusiness.Get(env.ctx, customer.GetId())
 	s.Require().NoError(err)
 	s.Equal("Amina Kato", got.GetName())
+	s.Equal(testPartitionID, got.GetPartitionId())
 
-	var found []*identityv1.BusinessRelationshipObject
-	err = env.businessRelationshipBusiness.Search(env.ctx, &identityv1.BusinessRelationshipSearchRequest{
-		ProfileId: "profile-customer-1",
-		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE,
-	}, func(_ context.Context, batch []*identityv1.BusinessRelationshipObject) error {
-		found = append(found, batch...)
-		return nil
+	// Search by type, profile, query, combined types, and states.
+	customers := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
 	})
-	s.Require().NoError(err)
-	s.Require().Len(found, 1)
-	s.Equal(created.GetId(), found[0].GetId())
-}
+	s.Require().Len(customers, 1)
+	s.Equal(customer.GetId(), customers[0].GetId())
 
-func (s *authorizationSuite) TestBusinessRelationshipRejectsInvalidTypeAndEmptySubject() {
-	env := s.newEnv()
-
-	_, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
-		Name: "Amina",
-	})
-	s.Require().Error(err)
-
-	_, err = env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+	suppliers := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
 		Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
 	})
+	s.Len(suppliers, 2)
+
+	byProfile := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		ProfileId: "profile-customer-1",
+	})
+	s.Len(byProfile, 2, "customer and supplier relationships for the same profile")
+
+	both := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		Types: []identityv1.BusinessRelationshipType{
+			identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+			identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+		},
+	})
+	s.Len(both, 3)
+
+	byQuery := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		Query: "Packaging",
+	})
+	s.Len(byQuery, 1)
+	s.Equal(supplier.GetId(), byQuery[0].GetId())
+
+	inactive := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		States: []commonv1.STATE{commonv1.STATE_INACTIVE},
+	})
+	s.Empty(inactive)
+}
+
+func (s *authorizationSuite) TestBusinessRelationshipStatePreservedAndDeactivateReactivates() {
+	env := s.newEnv()
+
+	created, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		ProfileId: "profile-state-1",
+		Name:      "State Supplier",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+		State:     commonv1.STATE_ACTIVE,
+	})
+	s.Require().NoError(err)
+
+	inactive, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Id:        created.GetId(),
+		ProfileId: "profile-state-1",
+		Name:      "State Supplier",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+		State:     commonv1.STATE_INACTIVE,
+	})
+	s.Require().NoError(err)
+	s.Equal(commonv1.STATE_INACTIVE, inactive.GetState())
+
+	// An edit that omits state (the proto zero value) preserves INACTIVE.
+	preserved, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Id:        created.GetId(),
+		ProfileId: "profile-state-1",
+		Name:      "State Supplier Renamed",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+	})
+	s.Require().NoError(err)
+	s.Equal(commonv1.STATE_INACTIVE, preserved.GetState())
+	s.Equal("State Supplier Renamed", preserved.GetName())
+
+	// Inactive relationships remain visible and filterable by state.
+	found := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		States: []commonv1.STATE{commonv1.STATE_INACTIVE},
+	})
+	s.Require().Len(found, 1)
+	s.Equal(created.GetId(), found[0].GetId())
+
+	// Delete is a soft delete: Get hides it, Search hides it unless requested.
+	s.Require().NoError(env.businessRelationshipBusiness.Delete(env.ctx, created.GetId()))
+	_, err = env.businessRelationshipBusiness.Get(env.ctx, created.GetId())
 	s.Require().Error(err)
+	s.Empty(s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{}))
+	all := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{
+		IncludeDeleted: true,
+	})
+	s.Require().Len(all, 1)
+	s.Equal(commonv1.STATE_DELETED, all[0].GetState())
+
+	// Delete is idempotent, including for a row that is already deleted.
+	s.Require().NoError(env.businessRelationshipBusiness.Delete(env.ctx, created.GetId()))
+
+	// Saving the deleted row with ACTIVE reactivates it.
+	reactivated, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Id:        created.GetId(),
+		ProfileId: "profile-state-1",
+		Name:      "State Supplier Renamed",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+		State:     commonv1.STATE_ACTIVE,
+	})
+	s.Require().NoError(err)
+	s.Equal(commonv1.STATE_ACTIVE, reactivated.GetState())
+	_, err = env.businessRelationshipBusiness.Get(env.ctx, created.GetId())
+	s.Require().NoError(err)
+}
+
+func (s *authorizationSuite) TestBusinessRelationshipRejectsDuplicateProfileTypeButAllowsOtherPartitions() {
+	env := s.newEnv()
+
+	first, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		ProfileId: "profile-dup-1",
+		Name:      "Duplicate Customer",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+	})
+	s.Require().NoError(err)
+
+	_, err = env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		ProfileId: "profile-dup-1",
+		Name:      "Duplicate Customer Two",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+	})
+	s.Require().ErrorIs(err, ErrBusinessRelationshipDuplicate)
+
+	// Same profile + type in another partition is allowed.
+	claims := security.ClaimsFromContext(env.ctx)
+	otherCtx := (&security.AuthenticationClaims{
+		TenantID:    claims.GetTenantID(),
+		PartitionID: "partition-other",
+		RegisteredClaims: jwt.RegisteredClaims{
+			Subject: testSubmitterID,
+		},
+	}).ClaimsToContext(context.Background())
+	other, err := env.businessRelationshipBusiness.Save(otherCtx, &identityv1.BusinessRelationshipObject{
+		ProfileId: "profile-dup-1",
+		Name:      "Duplicate Customer Branch",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+	})
+	s.Require().NoError(err)
+	s.Equal("partition-other", other.GetPartitionId())
+
+	// Partition RLS hides it from the original scope, and Get is partition bound.
+	_, err = env.businessRelationshipBusiness.Get(env.ctx, other.GetId())
+	s.Require().Error(err)
+	_, err = env.businessRelationshipBusiness.Get(otherCtx, first.GetId())
+	s.Require().Error(err)
+	found := s.searchRelationships(env.ctx, env, &identityv1.BusinessRelationshipSearchRequest{})
+	s.Require().Len(found, 1)
+	s.Equal(first.GetId(), found[0].GetId())
+	foundOther := s.searchRelationships(otherCtx, env, &identityv1.BusinessRelationshipSearchRequest{})
+	s.Require().Len(foundOther, 1)
+	s.Equal(other.GetId(), foundOther[0].GetId())
+
+	// Contactless relationships may repeat by name because they have no profile.
+	_, err = env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Name: "Walk-in Supplier",
+		Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+	})
+	s.Require().NoError(err)
+	_, err = env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		Name: "Walk-in Supplier",
+		Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER,
+	})
+	s.Require().NoError(err)
+
+	// Deleting the first customer frees the profile/type slot for a new row.
+	s.Require().NoError(env.businessRelationshipBusiness.Delete(env.ctx, first.GetId()))
+	replacement, err := env.businessRelationshipBusiness.Save(env.ctx, &identityv1.BusinessRelationshipObject{
+		ProfileId: "profile-dup-1",
+		Name:      "Replacement Customer",
+		Type:      identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+	})
+	s.Require().NoError(err)
+	s.NotEqual(first.GetId(), replacement.GetId())
+}
+
+func (s *authorizationSuite) TestBusinessRelationshipRejectsInvalidInput() {
+	env := s.newEnv()
+
+	invalid := []*identityv1.BusinessRelationshipObject{
+		{Name: "Amina"},
+		{Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER},
+		{Name: "Amina", Type: identityv1.BusinessRelationshipType(99)},
+		{
+			Name:  "Amina",
+			Type:  identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+			State: commonv1.STATE(99),
+		},
+		{
+			Name: "Amina", Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+			ProfileId: "Invalid Profile!",
+		},
+		{
+			Name: "Amina", Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+			ProfileId: "profile-too-long-0123456789012345678901234567890123456789",
+		},
+		{
+			Name:  "Amina",
+			Type:  identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+			Roles: []string{""},
+		},
+		{
+			Name: strings.Repeat("a", maxRelationshipNameSize+1),
+			Type: identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+		},
+	}
+	for _, obj := range invalid {
+		_, err := env.businessRelationshipBusiness.Save(env.ctx, obj)
+		s.Require().Error(err, "object should be rejected: %v", obj)
+	}
+
+	var searchErr error
+	searchErr = env.businessRelationshipBusiness.Search(env.ctx,
+		&identityv1.BusinessRelationshipSearchRequest{
+			Type: identityv1.BusinessRelationshipType(99),
+		}, func(context.Context, []*identityv1.BusinessRelationshipObject) error { return nil })
+	s.Require().Error(searchErr)
+	searchErr = env.businessRelationshipBusiness.Search(env.ctx,
+		&identityv1.BusinessRelationshipSearchRequest{
+			States: []commonv1.STATE{commonv1.STATE(99)},
+		}, func(context.Context, []*identityv1.BusinessRelationshipObject) error { return nil })
+	s.Require().Error(searchErr)
+
+	s.Require().Error(env.businessRelationshipBusiness.Delete(env.ctx, "dc000000000000000000"))
 }

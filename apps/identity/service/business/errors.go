@@ -278,4 +278,8 @@ var (
 		apperrors.BadRequest,
 		"cursor page must be a non-negative integer",
 	)
+	ErrBusinessRelationshipDuplicate = apperrors.NewError(
+		apperrors.Conflict,
+		"a live relationship of this type already exists for this profile in this partition",
+	)
 )

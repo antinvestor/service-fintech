@@ -22,6 +22,7 @@ import (
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	identityv1 "buf.build/gen/go/antinvestor/identity/protocolbuffers/go/identity/v1"
 	"github.com/pitabwire/frame/v3/data"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // BusinessRelationship is a profile's relationship with a business partition:
@@ -54,6 +55,8 @@ func (m *BusinessRelationship) ToAPI() *identityv1.BusinessRelationshipObject {
 		State:       commonv1.STATE(m.State),
 		Properties:  m.Properties.ToProtoStruct(),
 		PartitionId: m.PartitionID,
+		CreatedAt:   timestamppb.New(m.CreatedAt),
+		UpdatedAt:   timestamppb.New(m.ModifiedAt),
 	}
 }
 

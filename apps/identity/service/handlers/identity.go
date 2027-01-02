@@ -524,6 +524,7 @@ func (s *IdentityServer) BusinessRelationshipSave(
 	audit.WithResource(ctx, audit.ResourceRelationship, result.GetId())
 	audit.WithAction(ctx, audit.ActionSave)
 	audit.WithDetail(ctx, "profile_id", result.GetProfileId())
+	audit.WithDetail(ctx, "relationship_type", result.GetType().String())
 	return &identityv1.BusinessRelationshipSaveResponse{Data: result}, nil
 }
 
@@ -551,6 +552,18 @@ func (s *IdentityServer) BusinessRelationshipSearch(
 		return apperrors.CleanErr(err)
 	}
 	return nil
+}
+
+func (s *IdentityServer) BusinessRelationshipDelete(
+	ctx context.Context,
+	req *identityv1.BusinessRelationshipDeleteRequest,
+) (*identityv1.BusinessRelationshipDeleteResponse, error) {
+	if err := s.businessRelationshipBusiness.Delete(ctx, req.GetId()); err != nil {
+		return nil, apperrors.CleanErr(err)
+	}
+	audit.WithResource(ctx, audit.ResourceRelationship, req.GetId())
+	audit.WithAction(ctx, audit.ActionDelete)
+	return &identityv1.BusinessRelationshipDeleteResponse{}, nil
 }
 
 // --- ClientGroup RPCs ---

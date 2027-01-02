@@ -17,6 +17,7 @@ package business
 import (
 	"context"
 	"strings"
+	"unicode/utf8"
 
 	commonv1 "buf.build/gen/go/antinvestor/common/protocolbuffers/go/common/v1"
 	identityv1 "buf.build/gen/go/antinvestor/identity/protocolbuffers/go/identity/v1"
@@ -32,6 +33,7 @@ import (
 const (
 	maxRelationshipRoles    = 32
 	maxRelationshipRoleSize = 64
+	maxRelationshipNameSize = 255
 	relationshipProfileLen  = 50
 )
 
@@ -46,6 +48,7 @@ type BusinessRelationshipBusiness interface {
 		req *identityv1.BusinessRelationshipSearchRequest,
 		consumer func(ctx context.Context, batch []*identityv1.BusinessRelationshipObject) error,
 	) error
+	Delete(ctx context.Context, id string) error
 }
 
 type businessRelationshipBusiness struct {
@@ -59,30 +62,70 @@ func NewBusinessRelationshipBusiness(
 	return &businessRelationshipBusiness{repo: repo}
 }
 
+func validRelationshipType(kind identityv1.BusinessRelationshipType) bool {
+	switch kind {
+	case identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE,
+		identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
+		identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER:
+		return true
+	default:
+		return false
+	}
+}
+
+func validProfileID(id string) bool {
+	if len(id) < 3 || len(id) > 40 {
+		return false
+	}
+	for _, char := range id {
+		switch {
+		case char >= 'a' && char <= 'z',
+			char >= '0' && char <= '9',
+			char == '_', char == '-':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 func validateBusinessRelationship(obj *identityv1.BusinessRelationshipObject) error {
 	if obj == nil {
 		return apperrors.NewError(apperrors.BadRequest, "business relationship is required")
 	}
-	switch obj.GetType() {
-	case identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_EMPLOYEE,
-		identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_CUSTOMER,
-		identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_SUPPLIER:
-	default:
+	if !validRelationshipType(obj.GetType()) {
 		return apperrors.NewError(apperrors.BadRequest, "relationship type must be employee, customer or supplier")
 	}
-	if strings.TrimSpace(obj.GetName()) == "" && strings.TrimSpace(obj.GetProfileId()) == "" {
+	name := strings.TrimSpace(obj.GetName())
+	profileID := strings.TrimSpace(obj.GetProfileId())
+	if name == "" && profileID == "" {
 		return apperrors.NewError(apperrors.BadRequest, "relationship name or profile id is required")
 	}
-	if len(obj.GetProfileId()) > relationshipProfileLen {
+	if utf8.RuneCountInString(name) > maxRelationshipNameSize {
+		return apperrors.NewError(apperrors.BadRequest, "relationship name is too long")
+	}
+	if profileID != "" && !validProfileID(profileID) {
+		return apperrors.NewError(apperrors.BadRequest, "profile id is invalid")
+	}
+	if len(profileID) > relationshipProfileLen {
 		return apperrors.NewError(apperrors.BadRequest, "profile id is too long")
 	}
 	if len(obj.GetRoles()) > maxRelationshipRoles {
 		return apperrors.NewError(apperrors.BadRequest, "too many relationship roles")
 	}
 	for _, role := range obj.GetRoles() {
-		if strings.TrimSpace(role) == "" || len(role) > maxRelationshipRoleSize {
+		if strings.TrimSpace(role) == "" || utf8.RuneCountInString(role) > maxRelationshipRoleSize {
 			return apperrors.NewError(apperrors.BadRequest, "relationship role is invalid")
 		}
+	}
+	switch obj.GetState() {
+	case commonv1.STATE_CREATED,
+		commonv1.STATE_CHECKED,
+		commonv1.STATE_ACTIVE,
+		commonv1.STATE_INACTIVE,
+		commonv1.STATE_DELETED:
+	default:
+		return apperrors.NewError(apperrors.BadRequest, "relationship state is invalid")
 	}
 	return nil
 }
@@ -95,22 +138,46 @@ func (b *businessRelationshipBusiness) Save(
 		return nil, err
 	}
 	rel := models.BusinessRelationshipFromAPI(ctx, obj)
-	if err := carryStoredTenancy(ctx, b.repo, rel); err != nil {
-		return nil, err
-	}
-	// Preserve the stored lifecycle state when an edit leaves it unspecified.
-	if rel.GetID() != "" && rel.State == 0 {
-		if stored, getErr := b.repo.GetByID(ctx, rel.GetID()); getErr == nil && stored != nil {
-			rel.State = stored.State
+
+	var existing *models.BusinessRelationship
+	if rel.GetID() != "" {
+		stored, getErr := b.repo.GetByID(ctx, rel.GetID())
+		switch {
+		case getErr == nil && stored != nil:
+			existing = stored
+			applyStoredTenancy(rel, stored)
+			// Preserve the stored lifecycle state when an edit leaves it unspecified.
+			if obj.GetState() == commonv1.STATE_CREATED {
+				rel.State = stored.State
+			}
+		case getErr != nil && !data.ErrorIsNoRows(getErr):
+			return nil, getErr
 		}
 	}
-	if rel.State == 0 {
-		rel.State = int32(commonv1.STATE_CREATED.Number())
+	if rel.State == int32(commonv1.STATE_CREATED.Number()) {
+		rel.State = int32(commonv1.STATE_ACTIVE.Number())
 	}
+
+	if rel.State != int32(commonv1.STATE_DELETED.Number()) && rel.ProfileID != "" {
+		other, dupErr := b.repo.GetByProfileAndType(ctx, rel.ProfileID, rel.RelationshipType)
+		switch {
+		case dupErr == nil && other != nil && other.GetID() != rel.GetID():
+			return nil, ErrBusinessRelationshipDuplicate
+		case dupErr != nil && !data.ErrorIsNoRows(dupErr):
+			return nil, dupErr
+		}
+	}
+
 	if err := upsert.ByID(ctx, b.repo, rel); err != nil {
+		if data.ErrorIsDuplicateKey(err) {
+			return nil, ErrBusinessRelationshipDuplicate
+		}
 		util.Log(ctx).WithError(err).WithField("relationship_id", rel.GetID()).
 			Error("could not save business relationship")
 		return nil, err
+	}
+	if stored, getErr := b.repo.GetByID(ctx, rel.GetID()); getErr == nil && stored != nil && existing == nil {
+		rel = stored
 	}
 	return rel.ToAPI(), nil
 }
@@ -120,10 +187,30 @@ func (b *businessRelationshipBusiness) Get(
 	id string,
 ) (*identityv1.BusinessRelationshipObject, error) {
 	rel, err := b.repo.GetByID(ctx, id)
-	if err != nil {
+	if err != nil || rel.State == int32(commonv1.STATE_DELETED.Number()) {
 		return nil, apperrors.NewError(apperrors.NotFound, "business relationship not found")
 	}
 	return rel.ToAPI(), nil
+}
+
+func (b *businessRelationshipBusiness) Delete(ctx context.Context, id string) error {
+	rel, err := b.repo.GetByID(ctx, id)
+	if err != nil {
+		if data.ErrorIsNoRows(err) {
+			return apperrors.NewError(apperrors.NotFound, "business relationship not found")
+		}
+		return err
+	}
+	if rel.State == int32(commonv1.STATE_DELETED.Number()) {
+		return nil
+	}
+	rel.State = int32(commonv1.STATE_DELETED.Number())
+	if err := upsert.ByID(ctx, b.repo, rel); err != nil {
+		util.Log(ctx).WithError(err).WithField("relationship_id", id).
+			Error("could not delete business relationship")
+		return err
+	}
+	return nil
 }
 
 func (b *businessRelationshipBusiness) Search(
@@ -149,15 +236,55 @@ func (b *businessRelationshipBusiness) Search(
 	if profileID := strings.TrimSpace(req.GetProfileId()); profileID != "" {
 		andQueryVal["profile_id = ?"] = profileID
 	}
+
+	typeSet := make(map[int32]struct{})
 	if req.GetType() != identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_UNSPECIFIED {
-		andQueryVal["relationship_type = ?"] = int32(req.GetType())
+		if !validRelationshipType(req.GetType()) {
+			return apperrors.NewError(apperrors.BadRequest, "relationship type is invalid")
+		}
+		typeSet[int32(req.GetType())] = struct{}{}
 	}
+	for _, kind := range req.GetTypes() {
+		if kind == identityv1.BusinessRelationshipType_BUSINESS_RELATIONSHIP_TYPE_UNSPECIFIED {
+			continue
+		}
+		if !validRelationshipType(kind) {
+			return apperrors.NewError(apperrors.BadRequest, "relationship type is invalid")
+		}
+		typeSet[int32(kind)] = struct{}{}
+	}
+	switch len(typeSet) {
+	case 0:
+	case 1:
+		for kind := range typeSet {
+			andQueryVal["relationship_type = ?"] = kind
+		}
+	default:
+		kinds := make([]int32, 0, len(typeSet))
+		for kind := range typeSet {
+			kinds = append(kinds, kind)
+		}
+		andQueryVal["relationship_type IN ?"] = kinds
+	}
+
 	if len(req.GetStates()) > 0 {
 		states := make([]int32, 0, len(req.GetStates()))
 		for _, state := range req.GetStates() {
-			states = append(states, int32(state))
+			switch state {
+			case commonv1.STATE_CREATED,
+				commonv1.STATE_CHECKED,
+				commonv1.STATE_ACTIVE,
+				commonv1.STATE_INACTIVE,
+				commonv1.STATE_DELETED:
+				states = append(states, int32(state))
+			default:
+				return apperrors.NewError(apperrors.BadRequest, "relationship state is invalid")
+			}
 		}
 		andQueryVal["state IN ?"] = states
+	}
+	if !req.GetIncludeDeleted() {
+		andQueryVal["state <> ?"] = int32(commonv1.STATE_DELETED.Number())
 	}
 	if len(andQueryVal) > 0 {
 		searchOpts = append(searchOpts, data.WithSearchFiltersAndByValue(andQueryVal))
